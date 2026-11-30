@@ -1,0 +1,1 @@
+refusing to write a final allocation: assumptions A-0001, A-0002 are not confirmed (see config.py)

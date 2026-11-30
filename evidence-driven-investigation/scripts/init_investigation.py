@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Create a new investigation ledger (investigation.json) with empty collections."""
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -18,6 +19,11 @@ Example:
       --criterion "Failing test passes 50/50 runs after the fix" \\
       --limitation "Only tested on Linux"
 
+  # Ledger kept outside the project: say where the code is, for the assumption scan (gate G10)
+  python scripts/init_investigation.py --ledger .investigations/rateio/investigation.json \\
+      --id rateio --title "Courier cost allocation" --objective "Automate the monthly allocation" \\
+      --mode investigative --domain finance --code-root . --code-path src
+
 Light mode normally needs no ledger at all: do the task, verify it, report.
 Refuses to overwrite an existing file unless --force is given.
 """
@@ -32,9 +38,15 @@ def main() -> int:
     p.add_argument("--scope-in", action="append", default=[], help="Repeatable: what is in scope")
     p.add_argument("--scope-out", action="append", default=[], help="Repeatable: what is explicitly excluded")
     p.add_argument("--domain", action="append", default=[],
-                   choices=["software", "reverse-engineering", "mathematics", "data-analysis", "research", "other"])
+                   choices=["software", "reverse-engineering", "mathematics", "data-analysis", "finance",
+                            "research", "other"])
     p.add_argument("--criterion", action="append", default=[], help="Repeatable: completion criterion (turn each into an obligation)")
     p.add_argument("--limitation", action="append", default=[], help="Repeatable: known limitation")
+    p.add_argument("--code-root", type=Path,
+                   help="Folder of the code the work produces (default: the ledger's folder); "
+                        "assumption locations are relative to it")
+    p.add_argument("--code-path", action="append", default=[],
+                   help="Repeatable: file or folder under the code root scanned in full for assumption markers")
     p.add_argument("--force", action="store_true", help="Overwrite an existing ledger file")
     args = p.parse_args()
 
@@ -55,6 +67,10 @@ def main() -> int:
         "created_at": at,
         "history": [{"at": at, "action": "created", "detail": f"mode={args.mode}"}],
     }
+    if args.code_root is not None:
+        meta["code_root"] = core.relative_code_root(args.code_root, args.ledger)
+    if args.code_path:
+        meta["code_paths"] = list(dict.fromkeys(args.code_path))
     ledger = core.empty_ledger(meta)
     ledger["limitations"] = args.limitation
     problems = core.errors_only(core.validate(ledger))

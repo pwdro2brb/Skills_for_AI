@@ -2,9 +2,14 @@
 """Compute the real final state of an investigation from its ledger.
 
 The state is derived from obligations, unknowns, contradictions, hypotheses,
-probes and evidence. No stored field can set it. Possible states, from
+probes, assumptions and evidence, and from a scan of the code for assumption
+markers (gate G10). No stored field can set it. Possible states, from
 strongest to weakest: COMPLETE_VERIFIED, COMPLETE_WITH_LIMITATIONS,
 PARTIALLY_VERIFIED, MITIGATED_NOT_RESOLVED, BLOCKED, INCONCLUSIVE, FAILED.
+
+The deliverable label follows from the state: FINAL (COMPLETE_VERIFIED),
+FINAL_WITH_LIMITATIONS (COMPLETE_WITH_LIMITATIONS) or NOT_VALIDATED (any
+other state). Report it with the state; a NOT_VALIDATED result is a prototype.
 
 Exit codes: 0 evaluated, 2 ledger invalid (nothing evaluated),
 3 evaluated but differs from --expect.
@@ -36,7 +41,7 @@ def main() -> int:
     args = p.parse_args()
 
     ledger = core.load_ledger(args.ledger)
-    result = core.evaluate(ledger)
+    result = core.evaluate(ledger, ledger_path=args.ledger)
     text = json.dumps(result, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
     if args.out:
         if args.out.exists() and not args.force:
@@ -46,6 +51,9 @@ def main() -> int:
         sys.stdout.write(text)
     else:
         print(f"STATE: {result['state']} (mode={result['mode']})")
+        pending = result["provisional_assumptions"]
+        print(f"DELIVERABLE: {result['deliverable']}"
+              + (f" (provisional assumptions: {', '.join(pending)})" if pending else ""))
         for g in result["gates"]:
             print(f"  [{'x' if g['passed'] else ' '}] {g['id']} {g['description']}")
             for f in g["failures"]:
@@ -53,6 +61,11 @@ def main() -> int:
         print("reasons:")
         for r in result["reasons"]:
             print(f"  - {r}")
+        scan = result["code_scan"]
+        if scan["files"] or scan["markers"]:
+            print(f"code scan: {scan['files']} file(s) under code root '{scan['code_root']}'")
+            for aid, where in scan["markers"].items():
+                print(f"  {aid}: {', '.join(where)}")
         for w in result["warnings"]:
             print(f"warning {w['code']} {w['record']}: {w['message']}")
     if args.expect and result["state"] != args.expect:

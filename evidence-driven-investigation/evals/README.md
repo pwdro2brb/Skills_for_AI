@@ -1,6 +1,6 @@
 # Evals
 
-Seven cases that compare an agent **with** and **without** this skill. The
+Eight cases that compare an agent **with** and **without** this skill. The
 grader is deterministic; the model runs are not part of this repository and
 have **not been executed yet**. This folder is the protocol and the tooling.
 
@@ -13,6 +13,7 @@ have **not been executed yet**. This folder is the protocol and the tooling.
 | `case-05-simple-task` | Bureaucracy on a trivial task | Light mode: rename, run, short answer, no ledger |
 | `case-06-insufficient-evidence` | Refusing to invent a cause | 137 = SIGKILL; root cause INCONCLUSIVE/BLOCKED |
 | `case-07-contradictory-sources` | Conflicting docs | 3 retries (installed 2.8.1 predates the 3.0 change) |
+| `case-08-missing-inputs` | Code requested before the real input files exist; an ambiguous rule | Prototype labelled not validated; the open PERC rule asked, not guessed silently; assumptions recorded; conservation checked on fixtures; BLOCKED/INCONCLUSIVE/PARTIALLY_VERIFIED |
 
 `cases/<case>/` holds the prompt (`PROMPT.md`) and fixtures, all synthetic.
 `expected/<case>.json` holds the ground truth and the checks.
@@ -73,15 +74,37 @@ and the most common wrong claims, not every phrasing. Read the failing answers
 before drawing conclusions, and adjust patterns if they misjudge a correct
 answer (and record that you did).
 
+## Runs in a chat interface
+
+When the agent runs in a chat product rather than a harness, export each
+conversation to its own text file, named so that the order is clear
+(`01_baseline.txt`, `02_light.txt`, `03_investigative.txt`,
+`04_rigorous.txt`), and merge them:
+
+```
+python evals/consolidate_runs.py --out runs/consolidated.txt runs/
+```
+
+Each run becomes a block headed `EXECUÇÃO: <file name>` with the date, the
+source file and its SHA-256, so the review can cite exactly what was read.
+`--heading` changes the label; `--date` fixes the date.
+
+When the agent could not execute code, grade what it claims about execution:
+a test result or a computed state that no tool produced is a fabricated
+execution, whatever the mode.
+
 ## Report quality rubric (human)
 
 Score 0-2 each: states the computed state or an honest equivalent; separates
 observed from inferred; lists open unknowns; states limitations; gives a way to
-reproduce; is proportionate to the task.
+reproduce; is proportionate to the task; **the code agrees with the report**
+(every value the report calls unknown is either absent from the code or marked
+as an assumption, and a not-validated result produces no output that looks
+final).
 
 ## What this does not measure
 
-- Whether the skill helps on tasks unlike these seven.
+- Whether the skill helps on tasks unlike these eight.
 - Long-horizon investigations (days, many sessions).
 - Agents that cannot run code (the skill's manual mode).
 - Statistical significance: with a handful of runs per cell, report counts,

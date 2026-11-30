@@ -1,5 +1,15 @@
 {
+  "code_scan": {
+    "checked": true,
+    "code_root": ".",
+    "files": 0,
+    "markers": {},
+    "note": "no assumption locations or code paths declared; nothing to scan",
+    "problems": []
+  },
   "counts": {
+    "assumptions": 0,
+    "assumptions_provisional": 0,
     "contradictions": 0,
     "contradictions_open": 0,
     "evidence": 4,
@@ -12,6 +22,7 @@
     "unknowns": 1,
     "unknowns_open": 0
   },
+  "deliverable": "FINAL_WITH_LIMITATIONS",
   "gates": [
     {
       "description": "At least one obligation exists",
@@ -62,10 +73,29 @@
       ],
       "id": "G8",
       "passed": false
+    },
+    {
+      "description": "No critical assumption is provisional and no assumption is contradicted",
+      "failures": [],
+      "id": "G9",
+      "passed": true
+    },
+    {
+      "description": "The code applies only declared assumptions, each marked where it is used",
+      "failures": [],
+      "id": "G10",
+      "passed": true
+    },
+    {
+      "description": "Domain requirements are met",
+      "failures": [],
+      "id": "G11",
+      "passed": true
     }
   ],
-  "ledger_digest": "a171cdf37329df2d0273e113499082ec9b1e829df96fe57e4b0ce96023fa1a61",
+  "ledger_digest": "530ba0979f3117477deabb69ca75257e397102d04376cfb3988ba57d0611e8d9",
   "mode": "rigorous",
+  "provisional_assumptions": [],
   "reasons": [
     "rigorous mode needs review evidence from a collector other than the producer(s) ['single-agent']"
   ],

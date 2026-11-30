@@ -1,0 +1,7 @@
+PASS direct lines go to their cost center
+PASS shared line is split by shipment count and the cents add up
+PASS a shared line with no cost center to receive it is an error, not a guess
+PASS the invoice export is found by its numeric name only
+PASS output is labelled NOT VALIDATED while assumptions are pending
+PASS a final allocation is refused while assumptions are pending
+6 passed, 0 failed

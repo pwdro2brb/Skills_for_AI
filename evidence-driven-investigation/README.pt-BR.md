@@ -30,13 +30,52 @@ de `COMPLETE_VERIFIED` a `FAILED`.
 - **Rigoroso**: afirmação extraordinária, matemática ou ciência, segurança,
   impacto alto, reprodutibilidade, pedido de prova ou auditoria.
 
+Trabalho financeiro cujos valores serão pagos, contabilizados ou reportados
+nunca é modo leve: com `--domain finance`, o estado não chega a COMPLETE sem
+um teste de conservação executado (soma das parcelas igual ao valor original).
+
+## Novidades da versão 1.1.0: premissas e código
+
+Motivada por um teste real (automação de um rateio a partir de planilhas que
+não foram fornecidas): as respostas declaravam uma coluna ou uma regra como
+DESCONHECIDA e, logo depois, codificavam uma escolha específica; e um modo
+classificava o trabalho como BLOCKED enquanto o código gerava um arquivo com
+aparência de final. Agora:
+
+- **Registro de premissas** (`A-0001`, `record_assumption.py`): todo valor
+  adotado sem confirmação tem identificador, a evidência em que se apoia
+  (obrigatória quando crítica), o desconhecido que substitui e os lugares onde
+  o código o aplica, marcados com `ASSUMPTION A-0001`. Só é confirmado com
+  evidência nova: o requisito que sugeriu o valor não o confirma.
+- **Gate G9**: premissa crítica provisória, ou contradita, impede qualquer
+  estado COMPLETE_*.
+- **Gate G10, consistência entre ledger e código**: o `evaluate_completion.py`
+  varre o código e falha quando um valor provisório aparece sem marcação,
+  quando há marcador de premissa inexistente ou rejeitada, ou quando um local
+  declarado não existe.
+- **Gate G11, domínio financeiro**: sem obrigação crítica `amounts-conserved`
+  fechada por `reconciliation-check`, não há estado COMPLETE_*.
+- **Rótulo da entrega**: `FINAL`, `FINAL_WITH_LIMITATIONS` ou `NOT_VALIDATED`
+  (protótipo não validado), calculado a partir do estado e mostrado nos
+  relatórios. Enquanto for `NOT_VALIDATED`, o programa recusa gerar o resultado
+  final ou marca cada saída como NÃO VALIDADA.
+- **Quando faltam os arquivos**: o `SKILL.md` pede ponto único de
+  configuração, guarda, fixtures sintéticas, testes (incluindo conservação) e
+  stubs no lugar de imitações, em vez de uma falsa versão final.
+- Novo exemplo `examples/missing-inputs-allocation`, novo caso de avaliação
+  `case-08-missing-inputs` e `evals/consolidate_runs.py`, que une as conversas
+  exportadas em um único arquivo no formato `EXECUÇÃO: 01_sem_skill`.
+
+Detalhes: [CHANGELOG.md](CHANGELOG.md) e
+[references/assumption-register.md](references/assumption-register.md).
+
 ## Instalação rápida
 
 ```
 python tools/package_skill.py evidence-driven-investigation
 ```
 
-Descompacte `dist/evidence-driven-investigation-1.0.1.zip` em
+Descompacte `dist/evidence-driven-investigation-1.1.0.zip` em
 `~/.claude/skills/` (Claude Code) ou na pasta de skills do seu agente.
 
 ## Testes

@@ -80,6 +80,7 @@
               "reverse-engineering",
               "mathematics",
               "data-analysis",
+              "finance",
               "research",
               "other"
             ]
@@ -92,6 +93,20 @@
             "type": "string",
             "minLength": 1
           }
+        },
+        "code_root": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Folder of the code or outputs the work produces, relative to the folder that holds this ledger. Assumption locations and code_paths are relative to it. Default: the ledger's folder."
+        },
+        "code_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "Files or folders, relative to code_root, scanned in full for assumption markers and patterns (gate G10), in addition to every assumption location."
         },
         "created_at": {
           "type": "string",
@@ -274,6 +289,13 @@
       "items": {
         "$ref": "finding.schema.json"
       }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "$ref": "assumption.schema.json"
+      },
+      "description": "Values or rules the work adopts without confirmation. Optional for ledgers created before version 1.1.0."
     },
     "conclusion": {
       "type": "object",

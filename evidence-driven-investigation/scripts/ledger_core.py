@@ -8,6 +8,7 @@ command-line wrapper around the functions here, so the rules live in one place:
 * JSON Schema validation (the subset of Draft 2020-12 used by ../schemas),
 * semantic validation (authority matching, closure rules, cycles, digests),
 * computing the final state of an investigation,
+* checking that the code applies only declared assumptions (gate G10),
 * invalidating evidence and reopening what depended on it.
 
 Nothing here decides what to investigate. That is the agent's job.
@@ -51,6 +52,7 @@ COLLECTIONS = (
     "contradictions",
     "obligations",
     "findings",
+    "assumptions",
 )
 PREFIX = {
     "evidence": "E",
@@ -60,6 +62,7 @@ PREFIX = {
     "contradictions": "C",
     "obligations": "O",
     "findings": "F",
+    "assumptions": "A",
 }
 COLLECTION_BY_PREFIX = {v: k for k, v in PREFIX.items()}
 SCHEMA_FILE = {
@@ -70,8 +73,9 @@ SCHEMA_FILE = {
     "contradictions": "contradiction.schema.json",
     "obligations": "obligation.schema.json",
     "findings": "finding.schema.json",
+    "assumptions": "assumption.schema.json",
 }
-ID_RE = re.compile(r"^([EHPUCOF])-(\d{4,})$")
+ID_RE = re.compile(r"^([EHPUCOFA])-(\d{4,})$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 DATE_TIME_RE = re.compile(
     r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$"
@@ -86,6 +90,11 @@ OPEN_UNKNOWN = {"OPEN", "INVESTIGATING", "BLOCKED", "CONTRADICTED"}
 CLOSED_UNKNOWN = {"RESOLVED", "OUT_OF_SCOPE"}
 OPEN_CONTRADICTION = {"OPEN", "INVESTIGATING"}
 CLOSED_CONTRADICTION = {"RESOLVED", "OUT_OF_SCOPE"}
+SEVERITY_RANK = {"low": 0, "medium": 1, "high": 2, "critical": 3}
+
+# The deliverable label follows from the computed state; nothing else can set it.
+DELIVERABLE = {"COMPLETE_VERIFIED": "FINAL", "COMPLETE_WITH_LIMITATIONS": "FINAL_WITH_LIMITATIONS"}
+NOT_VALIDATED = "NOT_VALIDATED"
 
 
 class LedgerError(Exception):
@@ -486,6 +495,13 @@ def defaults(collection: str, at: str) -> Dict[str, Any]:
             "verification_evidence": [], "contradicting_evidence": [], "hypotheses": [], "unknowns": [],
             "contradictions": [], "rationale": "", "scope": "", **stamp,
         }
+    if collection == "assumptions":
+        return {
+            "statement": "", "adopted_value": "", "severity": "critical", "unknowns": [], "basis": "",
+            "evidence": [], "contradicting_evidence": [], "locations": [], "code_pattern": "",
+            "required_authority": None, "requires_observation": False, "status": "PROVISIONAL",
+            "resolution_evidence": [], "resolution_rationale": "", **stamp,
+        }
     raise LedgerError(f"unknown collection {collection}")
 
 
@@ -507,7 +523,7 @@ def make_record(ledger: Dict[str, Any], collection: str, at: str, fields: Dict[s
     rec["id"] = next_id(ledger, collection)
     rec["history"] = [{"at": at, "action": "created", "detail": ""}]
     seal(rec)
-    ledger[collection].append(rec)
+    ledger.setdefault(collection, []).append(rec)  # ledgers from 1.0.x have no assumptions list
     return rec
 
 
@@ -578,8 +594,8 @@ def iter_refs(collection: str, rec: Dict[str, Any]) -> Iterator[Tuple[str, str, 
             yield field, ref, allowed
 
     if collection == "evidence":
-        yield from lst("supports", "HPUCOF")
-        yield from lst("contradicts", "HPUCOF")
+        yield from lst("supports", "HPUCOFA")
+        yield from lst("contradicts", "HPUCOFA")
         yield from lst("derived_from", "E")
     elif collection == "hypotheses":
         yield from lst("alternatives", "H")
@@ -618,6 +634,10 @@ def iter_refs(collection: str, rec: Dict[str, Any]) -> Iterator[Tuple[str, str, 
         yield from lst("hypotheses", "H")
         yield from lst("unknowns", "U")
         yield from lst("contradictions", "C")
+    elif collection == "assumptions":
+        for f in ("evidence", "contradicting_evidence", "resolution_evidence"):
+            yield from lst(f, "E")
+        yield from lst("unknowns", "U")
 
 
 def _find_cycle(graph: Dict[str, List[str]]) -> Optional[List[str]]:
@@ -649,8 +669,17 @@ def _find_cycle(graph: Dict[str, List[str]]) -> Optional[List[str]]:
     return None
 
 
-def validate(ledger: Dict[str, Any], validator: Optional[SchemaValidator] = None) -> List[Issue]:
-    """All structural and semantic problems in the ledger. Errors block evaluation."""
+def _is_relative(path: str) -> bool:
+    return not (path.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:", path))
+
+
+def validate(ledger: Dict[str, Any], validator: Optional[SchemaValidator] = None,
+             ledger_path: Optional[Path] = None) -> List[Issue]:
+    """All structural and semantic problems in the ledger. Errors block evaluation.
+
+    ledger_path (the ledger file) is only used to compute the state behind a
+    claimed_state (X01), which includes the code scan of gate G10.
+    """
     validator = validator or SchemaValidator()
     issues: List[Issue] = []
 
@@ -685,6 +714,14 @@ def validate(ledger: Dict[str, Any], validator: Optional[SchemaValidator] = None
                 for a in req.get("authorities", []):
                     if a not in matrix["authorities"]:
                         err("V013", "authority_extensions", f"claim type '{key}' uses unknown authority '{a}'")
+
+    meta = ledger["investigation"]
+    for field in ("code_root",):
+        if meta.get(field) and not _is_relative(meta[field]):
+            err("I01", "investigation", f"{field} '{meta[field]}' must be relative to the ledger's folder")
+    for path in meta.get("code_paths") or []:
+        if not _is_relative(path):
+            err("I01", "investigation", f"code path '{path}' must be relative to code_root")
 
     # IDs: duplicates and prefixes
     seen: Dict[str, str] = {}
@@ -980,6 +1017,53 @@ def validate(ledger: Dict[str, Any], validator: Optional[SchemaValidator] = None
         if st == "REJECTED" and not active(f.get("contradicting_evidence") or []):
             err("F08", rid, "REJECTED finding requires active contradicting_evidence")
 
+    # Assumptions: values the work adopts without confirmation
+    for a in ledger.get("assumptions", []):
+        rid, status, sev = a.get("id", "?"), a.get("status"), a.get("severity")
+        basis_ids = set(a.get("evidence") or [])
+        known_requirement(rid, "required_authority", a.get("required_authority"))
+        if basis_ids & set(a.get("contradicting_evidence") or []):
+            err("A07", rid, "the same evidence cannot both support and contradict the assumption")
+        if not a.get("evidence"):  # presence only: invalidating the basis must stay possible (G9 reports it)
+            msg = ("cites no evidence for the choice (the requirement text, a sample, the user's words); "
+                   "record it and pass --evidence, or the assumption is a bare guess")
+            if sev == "critical":
+                err("A04", rid, f"critical assumption {msg}")
+            elif sev == "high":
+                warn("A04", rid, f"high-severity assumption {msg}")
+        for loc in a.get("locations") or []:
+            if not _is_relative(loc):
+                err("A05", rid, f"location '{loc}' must be relative to the investigation's code_root")
+        if a.get("code_pattern"):
+            try:
+                re.compile(a["code_pattern"])
+            except re.error as exc:
+                err("A05", rid, f"code_pattern is not a valid regular expression: {exc}")
+        res = active(a.get("resolution_evidence") or [])
+        if status in ("CONFIRMED", "REJECTED"):
+            if not res:
+                err("A01" if status == "CONFIRMED" else "A03", rid,
+                    f"{status} requires active resolution_evidence (inference does not settle an assumption)")
+            if not str(a.get("resolution_rationale", "")).strip():
+                err("A01" if status == "CONFIRMED" else "A03", rid, f"{status} requires resolution_rationale")
+            if res and not [e for e in res if e["id"] not in basis_ids]:
+                err("A02", rid, "the evidence the choice rested on cannot settle it; "
+                    "confirm or reject it with new evidence (for example the real file, or the user's answer)")
+        if status == "CONFIRMED" and res:
+            ok, why = authority_satisfied(a.get("required_authority"), res, matrix,
+                                          observed_only=bool(a.get("requires_observation")))
+            if not ok:
+                err("A01", rid, f"confirmation evidence lacks required authority: {why}")
+        if status == "PROVISIONAL":
+            for uid in a.get("unknowns") or []:
+                u = idx.get(uid)
+                if u and u[1].get("status") == "RESOLVED":  # a warning, so invalidation is never refused; G9 fails
+                    warn("A06", rid, f"{uid} is RESOLVED but this assumption is still PROVISIONAL; "
+                         "confirm or reject it with the evidence that resolved the unknown")
+            if sev in ("critical", "high") and not a.get("locations"):
+                warn("A08", rid, "no locations: list the files that apply it (--location) so the code scan "
+                     "can check the 'ASSUMPTION " + str(rid) + "' markers, or state in the basis that no code applies it")
+
     # Structure warnings
     mode = ledger["investigation"].get("mode")
     if mode in ("investigative", "rigorous"):
@@ -991,7 +1075,7 @@ def validate(ledger: Dict[str, Any], validator: Optional[SchemaValidator] = None
 
     claimed = (ledger.get("conclusion") or {}).get("claimed_state")
     if claimed and not any(i.level == "error" for i in issues):
-        computed = evaluate(ledger, _issues=issues)["state"]
+        computed = evaluate(ledger, _issues=issues, ledger_path=ledger_path)["state"]
         if claimed != computed:
             err("X01", "conclusion", f"claimed_state {claimed} does not match the computed state {computed}")
     return issues
@@ -999,6 +1083,143 @@ def validate(ledger: Dict[str, Any], validator: Optional[SchemaValidator] = None
 
 def errors_only(issues: Iterable[Issue]) -> List[Issue]:
     return [i for i in issues if i.level == "error"]
+
+
+# ---------------------------------------------------------------------------
+# Code consistency: the work applies only the assumptions the ledger declares
+# ---------------------------------------------------------------------------
+
+MARKER_RE = re.compile(r"\bASSUMPTION[ \t]*[:(\[]?[ \t]*(A-\d{4,})\b")
+MARKER_WINDOW = 2          # a pattern match may carry its marker up to this many lines above
+SCAN_SKIP_DIRS = {"__pycache__", "node_modules", "site-packages", "venv"}
+SCAN_MAX_FILES = 5000
+SCAN_MAX_BYTES = 2_000_000
+SCAN_MAX_PROBLEMS_PER_CHECK = 20
+
+
+def _scan_targets(root: Path, rel: str) -> Tuple[Optional[List[Tuple[str, Path]]], str]:
+    """Files under root/rel as (posix path relative to root, path); None if rel does not exist."""
+    target = root / rel
+    if target.is_file():
+        return [(Path(os.path.relpath(target, root)).as_posix(), target)], ""
+    if not target.is_dir():
+        return None, f"'{rel}' does not exist under the code root"
+    out = []
+    for dirpath, dirnames, filenames in os.walk(target):
+        dirnames[:] = sorted(d for d in dirnames if not d.startswith(".") and d not in SCAN_SKIP_DIRS)
+        for name in sorted(filenames):
+            path = Path(dirpath) / name
+            out.append((Path(os.path.relpath(path, root)).as_posix(), path))
+    return out, ""
+
+
+def scan_code(ledger: Dict[str, Any], ledger_path: Optional[Path]) -> Dict[str, Any]:
+    """Compare the code with the ledger's assumptions (gate G10).
+
+    Scans every assumption location and every investigation code_path for the
+    marker 'ASSUMPTION A-0001' and for each assumption's code_pattern. Reports:
+    markers that name no assumption; markers or pattern matches of a REJECTED
+    assumption; PROVISIONAL assumptions whose declared location carries no
+    marker; pattern matches of a PROVISIONAL assumption without a marker on the
+    line or the MARKER_WINDOW lines above; missing locations. Paths in the
+    result are relative to the code root, so the result is the same on every
+    machine.
+    """
+    assumptions = {a["id"]: a for a in ledger.get("assumptions", []) if "id" in a}
+    meta = ledger["investigation"]
+    locs = sorted({(loc, aid) for aid, a in assumptions.items() for loc in a.get("locations") or []})
+    code_paths = list(meta.get("code_paths") or [])
+    result: Dict[str, Any] = {"checked": False, "code_root": meta.get("code_root", "."), "files": 0,
+                              "markers": {}, "problems": []}
+    if not locs and not code_paths:
+        result["checked"] = True
+        result["note"] = "no assumption locations or code paths declared; nothing to scan"
+        return result
+    if ledger_path is None:
+        result["problems"] = ["code not scanned: run evaluate_completion.py on the ledger file so the code root can be found"]
+        return result
+    ledger_path = Path(ledger_path).resolve()
+    root = (ledger_path.parent / meta.get("code_root", ".")).resolve()
+    if not root.is_dir():
+        result["problems"] = [f"code_root '{meta.get('code_root', '.')}' is not a folder"]
+        return result
+    problems: List[str] = []
+    files: Dict[str, Path] = {}
+    files_under: Dict[str, List[str]] = {}
+    for rel in sorted({loc for loc, _ in locs} | set(code_paths)):
+        found, why = _scan_targets(root, rel)
+        if found is None:  # only a provisional assumption or a code path needs its place to exist
+            owners = [aid for loc, aid in locs if loc == rel and assumptions[aid]["status"] == "PROVISIONAL"]
+            if owners or rel in code_paths:
+                problems.append((", ".join(owners) + ": location " if owners else "code path ") + why)
+            continue
+        files_under[rel] = [r for r, _ in found]
+        for r, path in found:
+            files.setdefault(r, path)
+    if len(files) > SCAN_MAX_FILES:
+        result["problems"] = [f"{len(files)} files to scan (limit {SCAN_MAX_FILES}); narrow code_paths and locations"]
+        return result
+
+    lines_by_file: Dict[str, List[str]] = {}
+    markers: Dict[str, List[str]] = {}
+    marked_lines: Dict[Tuple[str, str], Set[int]] = {}
+    for rel in sorted(files):
+        path = files[rel]
+        try:
+            if path.stat().st_size > SCAN_MAX_BYTES:
+                continue
+            data = path.read_bytes()
+        except OSError:
+            continue
+        if b"\0" in data[:8192] or path.resolve() == ledger_path:
+            continue  # binary files and the ledger itself are not code
+        lines = data.decode("utf-8", errors="replace").splitlines()
+        lines_by_file[rel] = lines
+        for n, line in enumerate(lines, 1):
+            for m in MARKER_RE.finditer(line):
+                aid = m.group(1)
+                markers.setdefault(aid, []).append(f"{rel}:{n}")
+                marked_lines.setdefault((aid, rel), set()).add(n)
+    result["files"] = len(lines_by_file)
+    result["markers"] = {aid: sorted(set(v), key=lambda s: (s.rsplit(":", 1)[0], int(s.rsplit(":", 1)[1])))
+                         for aid, v in sorted(markers.items())}
+
+    def capped(items: List[str]) -> List[str]:
+        if len(items) <= SCAN_MAX_PROBLEMS_PER_CHECK:
+            return items
+        return items[:SCAN_MAX_PROBLEMS_PER_CHECK] + [f"... and {len(items) - SCAN_MAX_PROBLEMS_PER_CHECK} more"]
+
+    for aid, where in result["markers"].items():
+        if aid not in assumptions:
+            problems += capped([f"{w}: marker 'ASSUMPTION {aid}' names no assumption in the ledger" for w in where])
+        elif assumptions[aid]["status"] == "REJECTED":
+            problems += capped([f"{w}: the code still applies {aid}, which is REJECTED" for w in where])
+    for loc, aid in locs:
+        a = assumptions[aid]
+        if a["status"] != "PROVISIONAL" or loc not in files_under:
+            continue
+        if not any((aid, r) in marked_lines for r in files_under[loc]):
+            problems.append(f"{aid} is PROVISIONAL and declared at '{loc}', but no 'ASSUMPTION {aid}' marker is there")
+    for aid, a in sorted(assumptions.items()):
+        pattern = a.get("code_pattern") or ""
+        if not pattern or a["status"] == "CONFIRMED":
+            continue
+        rx = re.compile(pattern)
+        hits = []
+        for rel, lines in sorted(lines_by_file.items()):
+            marked = marked_lines.get((aid, rel), set())
+            for n, line in enumerate(lines, 1):
+                if not rx.search(line):
+                    continue
+                if a["status"] == "REJECTED":
+                    hits.append(f"{rel}:{n}: matches the pattern of {aid}, which is REJECTED")
+                elif not any(k in marked for k in range(n - MARKER_WINDOW, n + 1)):
+                    hits.append(f"{rel}:{n}: matches the pattern of {aid} without an 'ASSUMPTION {aid}' "
+                                f"marker on that line or the {MARKER_WINDOW} lines above")
+        problems += capped(hits)
+    result["checked"] = True
+    result["problems"] = problems
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -1014,12 +1235,28 @@ GATE_TEXT = {
     "G6": "Limitations are recorded",
     "G7": "Nothing outside the critical set is pending, waived or out of scope",
     "G8": "Mode requirements are met",
+    "G9": "No critical assumption is provisional and no assumption is contradicted",
+    "G10": "The code applies only declared assumptions, each marked where it is used",
+    "G11": "Domain requirements are met",
+}
+GATE_ORDER = ["G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11"]
+CORE_GATES = ("G1", "G2", "G3", "G4", "G5", "G6", "G9", "G10", "G11")  # needed for any COMPLETE_* state
+
+# Domain requirements (G11): domain -> (claim type, what it means)
+DOMAIN_OBLIGATIONS = {
+    "finance": ("amounts-conserved", "the parts add up to the original amounts, overall and per key, "
+                "within a stated tolerance"),
 }
 
 
-def evaluate(ledger: Dict[str, Any], _issues: Optional[List[Issue]] = None) -> Dict[str, Any]:
-    """Compute the final state. Never reads a stored final state."""
-    issues = _issues if _issues is not None else validate(ledger)
+def evaluate(ledger: Dict[str, Any], _issues: Optional[List[Issue]] = None,
+             ledger_path: Optional[Path] = None) -> Dict[str, Any]:
+    """Compute the final state. Never reads a stored final state.
+
+    ledger_path (the ledger file) locates the code root for gate G10. Without
+    it, a ledger that declares assumption locations or code paths cannot pass G10.
+    """
+    issues = _issues if _issues is not None else validate(ledger, ledger_path=ledger_path)
     errs = [i for i in errors_only(issues) if i.code != "X01"]  # a stale claim never hides the computed state
     if errs:
         raise LedgerError(
@@ -1032,6 +1269,7 @@ def evaluate(ledger: Dict[str, Any], _issues: Optional[List[Issue]] = None) -> D
     contradictions = ledger.get("contradictions", [])
     findings = ledger.get("findings", [])
     hypotheses = ledger.get("hypotheses", [])
+    assumptions = ledger.get("assumptions", [])
     ev = {e["id"]: e for e in ledger.get("evidence", [])}
 
     crit = [o for o in obligations if o["severity"] == "critical"]
@@ -1070,6 +1308,8 @@ def evaluate(ledger: Dict[str, Any], _issues: Optional[List[Issue]] = None) -> D
            if u["severity"] in ("high", "critical") and u["status"] in OPEN_UNKNOWN | {"OUT_OF_SCOPE"}]
     g7 += [f"{c['id']} ({c['severity']}) is {c['status']}" for c in contradictions
            if c["severity"] in ("high", "critical") and c["status"] in OPEN_CONTRADICTION | {"OUT_OF_SCOPE"}]
+    g7 += [f"{a['id']} ({a['severity']}) is PROVISIONAL: {a['statement']}" for a in assumptions
+           if a["severity"] == "high" and a["status"] == "PROVISIONAL"]
     gate("G7", g7)
 
     g8: List[str] = []
@@ -1101,6 +1341,34 @@ def evaluate(ledger: Dict[str, Any], _issues: Optional[List[Issue]] = None) -> D
             g8.append(f"rigorous mode needs reproducible verification evidence; not reproducible: {not_repro}")
     gate("G8", g8)
 
+    g9: List[str] = []
+    for a in assumptions:
+        if a["severity"] == "critical" and a["status"] == "PROVISIONAL":
+            g9.append(f"{a['id']} (critical) is PROVISIONAL: the work applies '{a['adopted_value']}' "
+                      f"for '{a['statement']}', which no evidence has confirmed")
+        if a["status"] == "PROVISIONAL":
+            settled = [u["id"] for u in unknowns if u["id"] in (a.get("unknowns") or []) and u["status"] == "RESOLVED"]
+            if settled:
+                g9.append(f"{a['id']} is still PROVISIONAL although {', '.join(settled)} is RESOLVED; "
+                          "confirm or reject it with the evidence that resolved it")
+        against = [i for i in a.get("contradicting_evidence") or [] if i in ev and ev[i]["status"] == "ACTIVE"]
+        if against and a["status"] != "REJECTED":
+            g9.append(f"{a['id']} is contradicted by {', '.join(against)} but is still {a['status']}; "
+                      "reject it and change the work, or record the conflict as a contradiction and resolve it")
+    gate("G9", g9)
+
+    scan = scan_code(ledger, ledger_path)
+    gate("G10", list(scan["problems"]))
+
+    g11: List[str] = []
+    for domain in ledger["investigation"].get("domains") or []:
+        if domain in DOMAIN_OBLIGATIONS:
+            claim_type, meaning = DOMAIN_OBLIGATIONS[domain]
+            if not any(o["severity"] == "critical" and o["required_authority"] == claim_type for o in obligations):
+                g11.append(f"domain '{domain}' needs a critical obligation with required authority "
+                           f"'{claim_type}' ({meaning})")
+    gate("G11", g11)
+
     def ok(*ids: str) -> bool:
         return all(gates[g][0] for g in ids)
 
@@ -1118,10 +1386,10 @@ def evaluate(ledger: Dict[str, Any], _issues: Optional[List[Issue]] = None) -> D
     elif blocked_o or blocked_u:
         state = "BLOCKED"
         reasons = [f"{x['id']} is BLOCKED: {x.get('status_rationale') or x.get('blocked_reason', '')}" for x in blocked_o + blocked_u]
-    elif ok("G1", "G2", "G3", "G4", "G5", "G6") and ok("G7", "G8"):
+    elif ok(*CORE_GATES) and ok("G7", "G8"):
         state = "COMPLETE_VERIFIED"
         reasons = ["all gates passed"]
-    elif ok("G1", "G2", "G3", "G4", "G5", "G6"):
+    elif ok(*CORE_GATES):
         state = "COMPLETE_WITH_LIMITATIONS"
         reasons = gates["G7"][1] + gates["G8"][1]
     elif mitig and root_open:
@@ -1129,25 +1397,29 @@ def evaluate(ledger: Dict[str, Any], _issues: Optional[List[Issue]] = None) -> D
         reasons = [f"mitigation {o['id']} closed" for o in mitig] + [f"root cause {o['id']} is {o['status']}" for o in root_open]
     elif closed or verified_findings:
         state = "PARTIALLY_VERIFIED"
-        reasons = [msg for g in ("G1", "G2", "G3", "G4", "G5", "G6") for msg in gates[g][1]]
+        reasons = [msg for g in CORE_GATES for msg in gates[g][1]]
     else:
         state = "INCONCLUSIVE"
         reasons = ["no obligation is closed and no finding is VERIFIED"] + [
-            msg for g in ("G1", "G2", "G3", "G4") for msg in gates[g][1]]
+            msg for g in ("G1", "G2", "G3", "G4", "G9", "G10", "G11") for msg in gates[g][1]]
 
     counts = {name: len(ledger.get(name, [])) for name in COLLECTIONS}
     counts["evidence_active"] = sum(1 for e in ev.values() if e["status"] == "ACTIVE")
     counts["obligations_closed"] = len(closed)
     counts["unknowns_open"] = sum(1 for u in unknowns if u["status"] in OPEN_UNKNOWN)
     counts["contradictions_open"] = sum(1 for c in contradictions if c["status"] in OPEN_CONTRADICTION)
+    counts["assumptions_provisional"] = sum(1 for a in assumptions if a["status"] == "PROVISIONAL")
     return {
         "state": state,
         "mode": mode,
+        "deliverable": DELIVERABLE.get(state, NOT_VALIDATED),
+        "provisional_assumptions": sorted(a["id"] for a in assumptions if a["status"] == "PROVISIONAL"),
         "reasons": reasons,
         "gates": [
             {"id": gid, "description": GATE_TEXT[gid], "passed": gates[gid][0], "failures": gates[gid][1]}
-            for gid in sorted(gates)
+            for gid in GATE_ORDER
         ],
+        "code_scan": scan,
         "counts": counts,
         "warnings": [i.as_dict() for i in issues if i.level == "warning"],
         "ledger_digest": ledger_digest(ledger),
@@ -1204,6 +1476,11 @@ def invalidate_evidence(ledger: Dict[str, Any], eid: str, reason: str, at: str) 
             f["unknowns"] = sorted(set(f.get("unknowns", [])) | {u["id"]})
             touch(f, at, "reopened", note)
             changes.append(f"{f['id']}: VERIFIED -> UNKNOWN (tracked by new {u['id']})")
+    for a in ledger.get("assumptions", []):
+        if a["status"] in ("CONFIRMED", "REJECTED") and eid in a.get("resolution_evidence", []):
+            changes.append(f"{a['id']}: {a['status']} -> PROVISIONAL")
+            a["status"] = "PROVISIONAL"
+            touch(a, at, "reopened", note)
     for h in ledger.get("hypotheses", []):
         relied = (h["status"] == "VERIFIED" and eid in h.get("verification_evidence", [])) or (
             h["status"] in ("REJECTED", "CONTRADICTED") and eid in h.get("contradicting_evidence", [])) or (
@@ -1252,6 +1529,18 @@ def base_parser(prog: str, description: str, epilog: str = "") -> argparse.Argum
     return parser
 
 
+def relative_code_root(code_root: Path, ledger_path: Path) -> str:
+    """A code root given on the command line, stored relative to the ledger's folder."""
+    target = Path(code_root).resolve()
+    if not target.is_dir():
+        raise LedgerError(f"--code-root {code_root} is not a folder")
+    try:
+        rel = os.path.relpath(target, Path(ledger_path).resolve().parent)
+    except ValueError:  # another drive on Windows
+        raise LedgerError("--code-root must be on the same drive as the ledger")
+    return Path(rel).as_posix()
+
+
 def csv_list(values: Optional[Sequence[str]]) -> List[str]:
     """Accept repeated flags and comma-separated values: --x A --x B,C -> [A, B, C]."""
     out: List[str] = []
@@ -1284,8 +1573,8 @@ def commit(path: Path, before: Dict[str, Any], after: Dict[str, Any], quiet: boo
     until the claim is updated. Only update_investigation --claim-state
     (claim_change=True) is refused when the claim does not match.
     """
-    old = {i.key() for i in validate(before)}
-    issues = validate(after)
+    old = {i.key() for i in validate(before, ledger_path=path)}
+    issues = validate(after, ledger_path=path)
     new_errors = [i for i in errors_only(issues) if i.key() not in old and (claim_change or i.code != "X01")]
     if new_errors:
         raise LedgerError(

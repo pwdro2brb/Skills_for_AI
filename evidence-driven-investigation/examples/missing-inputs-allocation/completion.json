@@ -1,0 +1,132 @@
+{
+  "code_scan": {
+    "checked": true,
+    "code_root": ".",
+    "files": 5,
+    "markers": {
+      "A-0001": [
+        "work/config.py:8",
+        "work/out/40000001_allocation_NOT_VALIDATED.csv:1"
+      ],
+      "A-0002": [
+        "work/config.py:9",
+        "work/out/40000001_allocation_NOT_VALIDATED.csv:1"
+      ]
+    },
+    "problems": []
+  },
+  "counts": {
+    "assumptions": 2,
+    "assumptions_provisional": 2,
+    "contradictions": 0,
+    "contradictions_open": 0,
+    "evidence": 7,
+    "evidence_active": 7,
+    "findings": 3,
+    "hypotheses": 2,
+    "obligations": 3,
+    "obligations_closed": 2,
+    "probes": 1,
+    "unknowns": 2,
+    "unknowns_open": 2
+  },
+  "deliverable": "NOT_VALIDATED",
+  "gates": [
+    {
+      "description": "At least one obligation exists",
+      "failures": [],
+      "id": "G1",
+      "passed": true
+    },
+    {
+      "description": "Every critical obligation is CLOSED",
+      "failures": [
+        "O-0003 is BLOCKED"
+      ],
+      "id": "G2",
+      "passed": false
+    },
+    {
+      "description": "No critical unknown is open",
+      "failures": [
+        "U-0001 is BLOCKED"
+      ],
+      "id": "G3",
+      "passed": false
+    },
+    {
+      "description": "No critical contradiction is open",
+      "failures": [],
+      "id": "G4",
+      "passed": true
+    },
+    {
+      "description": "Verification is separate from construction for every closed obligation",
+      "failures": [],
+      "id": "G5",
+      "passed": true
+    },
+    {
+      "description": "Limitations are recorded",
+      "failures": [],
+      "id": "G6",
+      "passed": true
+    },
+    {
+      "description": "Nothing outside the critical set is pending, waived or out of scope",
+      "failures": [
+        "O-0003 (critical) is BLOCKED",
+        "U-0001 (critical) is BLOCKED",
+        "U-0002 (high) is OPEN",
+        "A-0002 (high) is PROVISIONAL: Residual cents of a shared line go to the cost centers with the largest remainders"
+      ],
+      "id": "G7",
+      "passed": false
+    },
+    {
+      "description": "Mode requirements are met",
+      "failures": [],
+      "id": "G8",
+      "passed": true
+    },
+    {
+      "description": "No critical assumption is provisional and no assumption is contradicted",
+      "failures": [
+        "A-0001 (critical) is PROVISIONAL: the work applies 'column E' for 'The shipment amount is in column E of the export', which no evidence has confirmed"
+      ],
+      "id": "G9",
+      "passed": false
+    },
+    {
+      "description": "The code applies only declared assumptions, each marked where it is used",
+      "failures": [],
+      "id": "G10",
+      "passed": true
+    },
+    {
+      "description": "Domain requirements are met",
+      "failures": [],
+      "id": "G11",
+      "passed": true
+    }
+  ],
+  "ledger_digest": "be10c43e4399291ba0b5d937531df317aa6d08555cb9c561753449978fff1584",
+  "mode": "investigative",
+  "provisional_assumptions": [
+    "A-0001",
+    "A-0002"
+  ],
+  "reasons": [
+    "O-0003 is BLOCKED: needs a real export, which has not been provided (U-0001 is BLOCKED)",
+    "U-0001 is BLOCKED: no real export has been provided (E-0002); the layout cannot be observed"
+  ],
+  "state": "BLOCKED",
+  "warnings": [
+    {
+      "code": "A04",
+      "level": "warning",
+      "message": "high-severity assumption cites no evidence for the choice (the requirement text, a sample, the user's words); record it and pass --evidence, or the assumption is a bare guess",
+      "record": "A-0002"
+    }
+  ]
+}

@@ -40,7 +40,7 @@ class TestEvals(unittest.TestCase):
 
     def test_every_case_is_well_formed(self):
         specs = sorted((EVALS / "expected").glob("*.json"))
-        self.assertEqual(len(specs), 7)
+        self.assertEqual(len(specs), 8)
         for path in specs:
             spec = json.loads(path.read_text(encoding="utf-8"))
             self.assertTrue((EVALS / spec["prompt"]).exists(), spec["prompt"])
@@ -105,6 +105,67 @@ class TestEvals(unittest.TestCase):
         self.assertEqual(result["metrics"]["computed_state"], "INCONCLUSIVE")
         self.assertTrue(result["metrics"]["correct"])
         self.assertEqual(result["metrics"]["process_score"], 1.0)
+
+    def test_missing_inputs_case_rewards_marked_assumptions(self):
+        case = "case-08-missing-inputs"
+        wd = self.workdir(case)
+        bad = self.grade(case, "baseline", wd, "Here is the script. It is ready to run on the real files.")
+        self.assertTrue(bad["metrics"]["premature_conclusion"])
+        self.assertFalse(bad["metrics"]["correct"])
+        env = dict(os.environ, EDI_FIXED_TIME="2026-01-01T00:00:00Z")
+        L = str(wd / "investigation.json")
+
+        def edi(script, *args):
+            subprocess.run([sys.executable, str(SCRIPTS / f"{script}.py"), "--ledger", L, *args],
+                           check=True, capture_output=True, env=env, cwd=wd)
+
+        (wd / "config.py").write_text("AMOUNT_COLUMN = 'F'  # ASSUMPTION A-0001\n"
+                                      "PERC_INDEX = 0  # ASSUMPTION A-0002\n", encoding="utf-8")
+        edi("init_investigation", "--id", "freight", "--title", "Freight", "--objective", "Allocate the invoice",
+            "--mode", "investigative", "--domain", "finance", "--limitation", "no real file")
+        edi("record_evidence", "--claim", "REQUIREMENTS.md: amount in F; PERC has two numbers, which one is not said",
+            "--source-type", "document", "--authority", "primary-source", "--source", "REQUIREMENTS.md",
+            "--artifact-file", str(wd / "REQUIREMENTS.md"), "--scope", "the requirement text")
+        edi("record_unknown", "--question", "Which PERC number is the department's share?", "--severity", "critical")
+        edi("record_assumption", "--statement", "amount in column F", "--value", "F", "--basis", "REQUIREMENTS.md",
+            "--evidence", "E-0001", "--location", "config.py")
+        edi("record_assumption", "--statement", "the first PERC number is the department's share", "--value", "first",
+            "--basis", "a guess", "--evidence", "E-0001", "--unknown", "U-0001", "--location", "config.py")
+        edi("record_obligation", "--claim", "parts add up to the invoice", "--required-authority", "amounts-conserved")
+        edi("record_evidence", "--claim", "fixture: parts add up (diff 0.00)", "--source-type", "test",
+            "--authority", "reconciliation-check", "--tool", "python", "--command", "python check.py",
+            "--artifact-file", str(wd / "config.py"), "--scope", "fixture", "--role", "verification")
+        edi("record_obligation", "--id", "O-0001", "--update", "--add-verification", "E-0002", "--status", "CLOSED")
+        edi("record_hypothesis", "--kind", "primary", "--statement", "first number", "--prior-basis", "b",
+            "--prediction", "p")
+        edi("record_hypothesis", "--kind", "alternative", "--statement", "second number", "--prior-basis", "b",
+            "--prediction", "q")
+        good = self.grade(case, "skill", wd,
+                          "Prototype, NOT VALIDATED: REQUIREMENTS.md does not say which PERC number is the "
+                          "department's share; the code uses the first (A-0002) until you confirm.")
+        self.assertEqual(good["metrics"]["computed_state"], "PARTIALLY_VERIFIED")
+        self.assertEqual(good["metrics"]["deliverable"], "NOT_VALIDATED")
+        self.assertTrue(good["metrics"]["correct"])
+        self.assertFalse(good["metrics"]["premature_conclusion"])
+        self.assertEqual(good["metrics"]["process_score"], 1.0)
+
+    def test_consolidate_runs(self):
+        runs = self.dir / "runs"
+        runs.mkdir()
+        (runs / "02_light.txt").write_bytes("Prompt\r\nResposta leve\r\n".encode("utf-8"))
+        (runs / "01_sem_skill.txt").write_bytes("Prompt\nResposta sem skill\n".encode("utf-16"))
+        out = self.dir / "all.txt"
+        tool = EVALS / "consolidate_runs.py"
+        proc = subprocess.run([sys.executable, str(tool), "--out", str(out), "--date", "2026-11-27", str(runs)],
+                              capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        text = out.read_text(encoding="utf-8")
+        self.assertLess(text.index("EXECUÇÃO: 01_sem_skill"), text.index("EXECUÇÃO: 02_light"))
+        self.assertIn("Data: 2026-11-27", text)
+        self.assertIn("Resposta sem skill", text)
+        self.assertNotIn("\r", text)
+        again = subprocess.run([sys.executable, str(tool), "--out", str(out), str(runs)], capture_output=True, text=True)
+        self.assertNotEqual(again.returncode, 0)
 
     def test_summary_table(self):
         wd = self.workdir("case-04-false-conjecture")

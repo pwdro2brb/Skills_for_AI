@@ -50,6 +50,11 @@ not receive the producer's reasoning, only the claim and the evidence. If the
 platform has no sub-agents, a person can act as critic, or the investigation
 reports COMPLETE_WITH_LIMITATIONS with "no independent review" as a limitation.
 
+When the work produced code, give the critic the list of unknowns and
+assumptions together with the code, and ask one question: which value in this
+code answers an open question without an `ASSUMPTION` marker? The scan (G10)
+only sees what the ledger declares; the critic looks for what it does not.
+
 ## Prompt skeleton for a delegated task
 
 ```

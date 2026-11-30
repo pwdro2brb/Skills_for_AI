@@ -1,5 +1,62 @@
 # Changelog
 
+## 1.1.0 — 2026-11-30
+
+Prompted by a comparison on a real request (automating a monthly cost
+allocation from spreadsheets that were not provided), run without the skill
+and in each mode. The skill changed how uncertainty was stated, but the code
+did not follow: answers listed a column or a business rule as UNKNOWN and then
+hard-coded one answer to it, and a run correctly reported BLOCKED while its
+code still wrote a file that looked final. This release ties what the agent
+declares to what its code does.
+
+- **Assumption register** (`A-0001`, `record_assumption.py`,
+  `schemas/assumption.schema.json`, `references/assumption-register.md`): every
+  value the work adopts without confirmation has an ID, the evidence it rests
+  on (required for critical ones), the unknown it stands in for, and the places
+  that apply it. It is settled only by new evidence: the requirement that
+  suggested a value cannot confirm it.
+- **Gate G9**: a provisional critical assumption, or a contradicted one, keeps
+  the state below COMPLETE_*; a provisional high one keeps it below
+  COMPLETE_VERIFIED.
+- **Gate G10, code consistency**: `evaluate_completion.py` scans the declared
+  locations and `--code-path` folders for `ASSUMPTION A-0001` markers and for
+  each assumption's `--pattern`. It fails on an unmarked use of a provisional
+  value, a marker of an unrecorded or rejected assumption, or a missing
+  location. New `--code-root` and `--code-path` options on
+  `init_investigation.py` and `update_investigation.py`.
+- **Gate G11, domain requirements**: with `--domain finance`, no COMPLETE_*
+  state without a critical obligation of the new claim type `amounts-conserved`,
+  closed by a `reconciliation-check` (sum of the parts equals the original,
+  overall and per key, within a stated tolerance).
+- **Deliverable label**: the evaluation and both reports now say `FINAL`,
+  `FINAL_WITH_LIMITATIONS` or `NOT_VALIDATED`, derived from the state, and list
+  the provisional assumptions. The concise report shows the assumptions and
+  where the code applies them.
+- **Authority matrix**: authorities `reconciliation-check` and
+  `spreadsheet-recalculation`; claim types `amounts-conserved` and
+  `spreadsheet-values-computed`.
+- **SKILL.md**: rules 11 (what you call unknown stays unknown in the work) and
+  12 (label the deliverable; outputs of a prototype say NOT VALIDATED or are
+  refused); a section on building when inputs are missing (configuration
+  point, guard, fixtures, tests, stubs instead of imitations); financial work
+  is not light mode; investigative and rigorous answers need a ledger even
+  without code execution (a list of doubts is not a ledger).
+- **Domain adapter E, finance and spreadsheet automation**: conservation,
+  rounding and residual cents, denominators, double counting, layouts as
+  unknowns, formulas written by libraries have no values, summaries versus
+  pivot tables.
+- **New example** `missing-inputs-allocation` (state BLOCKED, deliverable
+  NOT_VALIDATED): the scan catches a draft that hard-codes the amount column,
+  confirming an assumption with its own basis is refused, the amounts reconcile
+  on a fixture and the program refuses a final output. The software-debugging
+  example now records its empty-store return value as an assumption.
+- **Eval case 8** (`case-08-missing-inputs`) and `evals/consolidate_runs.py`,
+  which merges exported conversations into one file per comparison. The grader
+  now runs the code scan and reports the deliverable label.
+- Ledgers created with 1.0.x stay valid: the `assumptions` collection and the
+  code fields are optional in the schema.
+
 ## 1.0.1 — 2026-11-25
 
 - Light mode is now the explicit default. Being invoked by name, or the word

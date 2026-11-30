@@ -1,0 +1,3 @@
+error: Refusing to write: the change introduces validation errors:
+ERROR A02 A-0001: the evidence the choice rested on cannot settle it; confirm or reject it with new evidence (for example the real file, or the user's answer)
+ERROR A01 A-0001: confirmation evidence lacks required authority: claim type 'data-schema-valid' requires 1x[schema-validation]; have ['primary-source']

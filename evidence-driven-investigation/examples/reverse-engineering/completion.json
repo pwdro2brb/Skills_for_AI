@@ -1,5 +1,15 @@
 {
+  "code_scan": {
+    "checked": true,
+    "code_root": ".",
+    "files": 0,
+    "markers": {},
+    "note": "no assumption locations or code paths declared; nothing to scan",
+    "problems": []
+  },
   "counts": {
+    "assumptions": 0,
+    "assumptions_provisional": 0,
     "contradictions": 1,
     "contradictions_open": 0,
     "evidence": 8,
@@ -12,6 +22,7 @@
     "unknowns": 1,
     "unknowns_open": 1
   },
+  "deliverable": "FINAL",
   "gates": [
     {
       "description": "At least one obligation exists",
@@ -60,10 +71,29 @@
       "failures": [],
       "id": "G8",
       "passed": true
+    },
+    {
+      "description": "No critical assumption is provisional and no assumption is contradicted",
+      "failures": [],
+      "id": "G9",
+      "passed": true
+    },
+    {
+      "description": "The code applies only declared assumptions, each marked where it is used",
+      "failures": [],
+      "id": "G10",
+      "passed": true
+    },
+    {
+      "description": "Domain requirements are met",
+      "failures": [],
+      "id": "G11",
+      "passed": true
     }
   ],
-  "ledger_digest": "1cf68ea317b407a85fc68a3696c89782f26da6f6cd918ae494e94db7e8a407d4",
+  "ledger_digest": "1e7aaba37622acd7ff6a91c4efa97c8d4b68cae5a0d0f16b3419e458c0d9e081",
   "mode": "investigative",
+  "provisional_assumptions": [],
   "reasons": [
     "all gates passed"
   ],

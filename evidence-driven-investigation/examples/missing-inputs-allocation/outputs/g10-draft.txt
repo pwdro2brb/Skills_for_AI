@@ -1,0 +1,31 @@
+STATE: BLOCKED (mode=investigative)
+DELIVERABLE: NOT_VALIDATED (provisional assumptions: A-0001, A-0002)
+  [x] G1 At least one obligation exists
+  [ ] G2 Every critical obligation is CLOSED
+        - O-0001 is OPEN
+        - O-0003 is BLOCKED
+  [ ] G3 No critical unknown is open
+        - U-0001 is BLOCKED
+  [x] G4 No critical contradiction is open
+  [x] G5 Verification is separate from construction for every closed obligation
+  [x] G6 Limitations are recorded
+  [ ] G7 Nothing outside the critical set is pending, waived or out of scope
+        - O-0001 (critical) is OPEN
+        - O-0002 (major) is OPEN
+        - O-0003 (critical) is BLOCKED
+        - U-0001 (critical) is BLOCKED
+        - U-0002 (high) is OPEN
+        - A-0002 (high) is PROVISIONAL: Residual cents of a shared line go to the cost centers with the largest remainders
+  [x] G8 Mode requirements are met
+  [ ] G9 No critical assumption is provisional and no assumption is contradicted
+        - A-0001 (critical) is PROVISIONAL: the work applies 'column E' for 'The shipment amount is in column E of the export', which no evidence has confirmed
+  [ ] G10 The code applies only declared assumptions, each marked where it is used
+        - work/allocate.py:18: matches the pattern of A-0001 without an 'ASSUMPTION A-0001' marker on that line or the 2 lines above
+  [x] G11 Domain requirements are met
+reasons:
+  - O-0003 is BLOCKED: needs a real export, which has not been provided (U-0001 is BLOCKED)
+  - U-0001 is BLOCKED: no real export has been provided (E-0002); the layout cannot be observed
+code scan: 2 file(s) under code root '.'
+  A-0001: work/config.py:8
+  A-0002: work/config.py:9
+warning A04 A-0002: high-severity assumption cites no evidence for the choice (the requirement text, a sample, the user's words); record it and pass --evidence, or the assumption is a bare guess

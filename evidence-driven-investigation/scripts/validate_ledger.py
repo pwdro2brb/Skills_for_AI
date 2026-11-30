@@ -51,7 +51,7 @@ def main() -> int:
             core.atomic_write(args.ledger, core.dump(ledger))
         print(f"resealed: {', '.join(resealed) or 'nothing'}", file=sys.stderr)
 
-    issues = core.validate(ledger)
+    issues = core.validate(ledger, ledger_path=args.ledger)
     errors = [i for i in issues if i.level == "error"]
     warnings = [i for i in issues if i.level == "warning"]
     if args.json:

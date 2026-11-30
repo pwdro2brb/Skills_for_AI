@@ -8,8 +8,8 @@ and verifying · 10. Concluding · 11. Worked mini-example · 12. Anti-patterns
 
 ```
 frame -> observe -> hypothesize -> predict -> probe -> record evidence
-      -> seek contradiction -> refine (loop back) -> build -> verify independently
-      -> classify findings -> evaluate -> report
+      -> seek contradiction -> refine (loop back) -> declare assumptions -> build
+      -> verify independently -> classify findings -> evaluate -> report
 ```
 
 The loop repeats until either the obligations close or the evidence available
@@ -109,6 +109,10 @@ unknown (`residual-unknowns.md`).
 
 - Build only when the leading hypothesis has survived probes designed to break
   it. Record the build work as `--role construction`.
+- Before the build uses an answer to an open question, record it as an
+  assumption and mark it in the code (`assumption-register.md`). Run
+  `evaluate_completion.py` after building: gate G10 lists every place where the
+  code and the ledger disagree.
 - Verify by a route that could fail independently of the build: a different
   test, the packaged artifact, another tool, another agent. Record it as
   `--role verification` and attach it to the obligation with the case evidence.
@@ -122,8 +126,8 @@ unknown (`residual-unknowns.md`).
 - Record each claim you will make in the answer as a finding with its epistemic
   status. Leave nothing material unclassified.
 - Add limitations: what was not tested, which environment, which assumptions.
-- Run `evaluate_completion.py`. Report its state; explain what would be needed
-  to reach a stronger one.
+- Run `evaluate_completion.py`. Report its state and deliverable label; explain
+  what would be needed to reach a stronger one.
 - Revisit the original question list: answered, partially answered or open.
   A broad investigation is not complete while required questions remain open.
 
@@ -163,4 +167,10 @@ production cause is inferred, not observed, and the packaged build was not teste
 - Saying "verified" because the code looks right.
 - Resolving a contradiction by trusting the source you prefer.
 - Closing an investigation because the files were created.
+- Writing "unknown" in the report and a constant in the code. Record the
+  assumption and mark it.
+- Shipping a file that looks final while the state is BLOCKED. Label it NOT
+  VALIDATED or refuse to write it.
+- Writing a large "complete" program against inputs nobody has seen. Write a
+  configuration point, fixtures and tests instead.
 - Building a ledger for a one-line rename (use light mode).

@@ -28,7 +28,8 @@ except ImportError:  # optional
 FIXED = "2026-01-01T00:00:00Z"
 ALL_SCRIPTS = ["init_investigation", "update_investigation", "record_evidence", "record_hypothesis",
                "record_probe", "record_unknown", "record_contradiction", "record_obligation",
-               "record_finding", "validate_ledger", "evaluate_completion", "generate_report"]
+               "record_finding", "record_assumption", "validate_ledger", "evaluate_completion",
+               "generate_report"]
 
 
 class Workspace:
