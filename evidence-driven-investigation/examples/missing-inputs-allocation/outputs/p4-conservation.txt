@@ -1,0 +1,14 @@
+input 40000001.csv: 7 lines; output 40000001_allocation_NOT_VALIDATED.csv: 9 parts
+line 2: original 18.40 allocated 18.40 diff 0.00
+line 3: original 9.15 allocated 9.15 diff 0.00
+line 4: original 22.70 allocated 22.70 diff 0.00
+line 5: original 7.95 allocated 7.95 diff 0.00
+line 6: original 8.05 allocated 8.05 diff 0.00
+line 7: original 19.60 allocated 19.60 diff 0.00
+line 8: original 10.00 allocated 10.00 diff 0.00
+cost center 4102: parts 30.88 TOTAL row 30.88
+cost center 5310: parts 24.37 TOTAL row 24.37
+cost center 6020: parts 40.60 TOTAL row 40.60
+overall: input 95.85 output 95.85 diff 0.00
+lines without allocation source: none
+CONSERVED (tolerance 0.00)

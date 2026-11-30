@@ -1,7 +1,7 @@
 # Domain adapters
 
 Contents: A. Software engineering · B. Reverse engineering · C. Mathematics ·
-D. Data analysis · E. Writing a new adapter
+D. Data analysis · E. Finance and spreadsheet automation · F. Writing a new adapter
 
 Each adapter says which tools give which authority, which claim types to use,
 and the traps typical of the domain. Claim types and authorities are in
@@ -121,7 +121,64 @@ Practices:
 - For sequential testing over many probes (as in POPPER), use a method with
   error control such as e-values; record the method as evidence.
 
-## E. Writing a new adapter
+## E. Finance and spreadsheet automation
+
+Allocations (cost splits by cost center), reconciliations, invoice processing,
+reports built from spreadsheets. Initialize with `--domain finance`: gate G11
+then requires a critical obligation of claim type `amounts-conserved`, so no
+COMPLETE_* state exists without an executed conservation check.
+
+| Tool | Authority | Typical claim type |
+| --- | --- | --- |
+| A test that recomputes totals from the output and compares them with the input, overall and per key | `reconciliation-check` | `amounts-conserved` |
+| Opening and recalculating the workbook in Excel or LibreOffice, then reading the values back | `spreadsheet-recalculation` | `spreadsheet-values-computed` |
+| Reading the header row and layout of a real input file | `schema-validation` | `data-schema-valid`; confirms layout assumptions |
+| Unit tests of parsing and allocation functions on fixtures | `unit-test` | `function-works` |
+| The user or the finance team stating a business rule | `user-report` | `user-reported`; confirms rule assumptions |
+
+Practices:
+
+- **Conservation is the first test.** For every original amount, the
+  allocated parts add up to it, per key (invoice, line, cost center) and
+  overall. State the tolerance in the obligation (normally zero after rounding
+  is handled). A total that exceeds the original is a defect, not noise.
+- **Rounding is a rule, not an accident.** Use decimal arithmetic for money,
+  round once, and give the residual cents to a declared recipient (largest
+  remainder, or the largest share). If nobody has said which, it is an
+  assumption.
+- **Find the denominator.** An allocation divides by a total over a group; a
+  value divided by the quantity of its own row is a per-unit price, not a
+  share. Write the formula in the obligation and test it on a fixture where
+  the right answer is computed by hand.
+- **No double counting.** When a total is built from columns (for example
+  E+F+G+H-I), test that each component enters once, and that an allocated
+  amount is not added again to the amount it came from.
+- **Layouts are unknowns until observed.** Column letters, header rows, sheet
+  names and file-name rules come from the real files or from the user, not from
+  what is usual. Until then they are assumptions, kept in one configuration
+  point and marked. Follow the stated rule (for example "the file name is
+  numeric"), not a guess about the content of the name.
+- **Formulas written by a library have no values.** openpyxl and similar
+  libraries write formula strings; the cached values stay empty until a
+  spreadsheet engine recalculates. Do not read them back as results without
+  `spreadsheet-recalculation` evidence; compute the values in code, or
+  recalculate and record it.
+- **A summary is not a pivot table.** If the requirement asks for a native
+  pivot table, a static summary does not meet it; say which one was built.
+- **Never overwrite the inputs.** Write to a new file, keep the originals and
+  their hashes.
+- **Traceability.** Each output row should point to the input row it came from
+  (file, sheet, row), so a reviewer can follow any amount back.
+
+Typical forgotten hypotheses: the layout changed between months; text-formatted
+numbers (decimal comma, thousands separator); duplicate keys; lines that belong
+to no cost center; credits or negative amounts.
+
+Risky actions: automating the desktop spreadsheet application against real
+files, writing into shared folders, sending results. Run them only with
+authorization and on copies.
+
+## F. Writing a new adapter
 
 An adapter is a section like the ones above, plus authority extensions when
 needed. For each domain answer:

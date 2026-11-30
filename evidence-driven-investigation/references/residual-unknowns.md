@@ -51,3 +51,7 @@ Fill in what would answer it:
   high or critical one keeps the state at COMPLETE_WITH_LIMITATIONS at best.
 - When the user cannot provide what a critical unknown needs, mark it BLOCKED
   and report BLOCKED. Do not guess the answer to unblock the investigation.
+- When the work must proceed anyway (a prototype that needs some value), adopt
+  a value explicitly as an assumption linked to the unknown
+  (`record_assumption.py --unknown U-0001`, `assumption-register.md`) and mark
+  it in the code. The unknown stays open; the deliverable stays NOT_VALIDATED.

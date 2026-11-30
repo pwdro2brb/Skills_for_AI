@@ -70,6 +70,14 @@
       "description": "Data validated against an explicit schema by a tool.",
       "source_types": ["test", "calculation"]
     },
+    "reconciliation-check": {
+      "description": "An executed check that recomputes totals from the produced output and compares them with the input totals, overall and per key (invoice, cost center, account), with a stated tolerance. Establishes conservation for the data it ran on only: fixtures are not the real files.",
+      "source_types": ["test", "calculation"]
+    },
+    "spreadsheet-recalculation": {
+      "description": "The workbook was opened and recalculated by a spreadsheet engine (Excel, LibreOffice) and the computed values were read back. Formulas written by a library such as openpyxl have no values until this happens.",
+      "source_types": ["runtime", "test"]
+    },
     "independent-calculation": {
       "description": "The value was recomputed by a tool or route independent of the one that produced it.",
       "source_types": ["calculation"]
@@ -274,6 +282,14 @@
     "data-schema-valid": {
       "description": "Data conforms to a schema.",
       "any_of": [[{"authorities": ["schema-validation"], "min": 1}]]
+    },
+    "amounts-conserved": {
+      "description": "The parts produced by an allocation, split or transformation add up to the original amounts, overall and per key, within a stated tolerance.",
+      "any_of": [[{"authorities": ["reconciliation-check"], "min": 1}]]
+    },
+    "spreadsheet-values-computed": {
+      "description": "The values a spreadsheet's formulas produce were computed by a spreadsheet engine and read back, not assumed from the formulas.",
+      "any_of": [[{"authorities": ["spreadsheet-recalculation"], "min": 1}]]
     },
     "user-reported": {
       "description": "The user reported something (records the report, not its truth).",

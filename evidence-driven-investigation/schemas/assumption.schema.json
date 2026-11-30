@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "assumption.schema.json",
+  "title": "Assumption",
+  "description": "A value or rule the work adopts without confirmation (a column position, a file-name pattern, a business rule), usually to fill an open unknown so a prototype can run. It carries an ID that the code and outputs repeat as a marker (ASSUMPTION A-0001), the evidence the choice rests on, and where it is applied. A provisional critical assumption keeps the final state below COMPLETE_*; evaluate_completion.py checks the markers in the code (gate G10).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "statement",
+    "adopted_value",
+    "severity",
+    "unknowns",
+    "basis",
+    "evidence",
+    "contradicting_evidence",
+    "locations",
+    "code_pattern",
+    "required_authority",
+    "requires_observation",
+    "status",
+    "resolution_evidence",
+    "resolution_rationale",
+    "created_at",
+    "updated_at",
+    "history",
+    "record_digest"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^A-[0-9]{4,}$"
+    },
+    "statement": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What is assumed, stated so that evidence could confirm or refute it."
+    },
+    "adopted_value": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The concrete value or rule the work applies (for example: column E; first number of the PERC field)."
+    },
+    "severity": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "description": "critical: a wrong value invalidates the result. Provisional critical assumptions block every COMPLETE_* state; provisional high ones block COMPLETE_VERIFIED (the thresholds used for unknowns)."
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^U-[0-9]{4,}$"
+      },
+      "uniqueItems": true,
+      "description": "Open questions this assumption stands in for."
+    },
+    "basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why this value was chosen. Say so plainly when it is a guess."
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^E-[0-9]{4,}$"
+      },
+      "uniqueItems": true,
+      "description": "Evidence the choice rests on (requirement text, a sample, the user's words). Required for critical assumptions."
+    },
+    "contradicting_evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^E-[0-9]{4,}$"
+      },
+      "uniqueItems": true
+    },
+    "locations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "description": "Files or folders, relative to the investigation's code_root, where the work applies the assumption. Each must carry the marker 'ASSUMPTION <id>' while the assumption is PROVISIONAL."
+    },
+    "code_pattern": {
+      "type": "string",
+      "description": "Optional regular expression for how the adopted value looks in code. Every scanned line it matches must carry the marker on that line or the two lines above. Empty: no pattern check."
+    },
+    "required_authority": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Claim type or authority tag that can confirm the assumption."
+    },
+    "requires_observation": {
+      "type": "boolean",
+      "description": "If true, only OBSERVED evidence can confirm it (DERIVED cannot)."
+    },
+    "status": {
+      "enum": [
+        "PROVISIONAL",
+        "CONFIRMED",
+        "REJECTED"
+      ]
+    },
+    "resolution_evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^E-[0-9]{4,}$"
+      },
+      "uniqueItems": true,
+      "description": "New evidence that confirmed or refuted the assumption. The evidence the choice rested on cannot confirm it."
+    },
+    "resolution_rationale": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "at",
+          "action",
+          "detail"
+        ],
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

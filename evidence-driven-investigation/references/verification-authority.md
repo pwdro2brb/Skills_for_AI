@@ -20,8 +20,8 @@ the scripts can refuse closures that rest on the wrong kind of evidence.
   active evidence records with one of the listed authorities. One record never
   counts twice in the same clause.
 
-`required_authority` on obligations and unknowns accepts either a claim type
-or a single authority tag.
+`required_authority` on obligations, unknowns and assumptions accepts either a
+claim type or a single authority tag.
 
 ## Core matrix
 
@@ -49,11 +49,14 @@ or a single authority tag.
 | An intervention caused an effect | `causal-effect` | `controlled-experiment`, or `causal-design` AND `sensitivity-analysis` |
 | A model generalizes | `model-generalizes` | `holdout-evaluation` AND `leakage-check` |
 | Data matches a schema | `data-schema-valid` | `schema-validation` |
+| Amounts are conserved | `amounts-conserved` | `reconciliation-check` |
+| Spreadsheet formulas produce these values | `spreadsheet-values-computed` | `spreadsheet-recalculation` |
 | The user reported X | `user-reported` | `user-report` |
 
 Note what is absent on purpose: no claim type accepts `observational-data`
 for causation, `numerical-test` for a theorem, `static-analysis` for execution,
-`unit-test` for the packaged artifact, `emulation` for real hardware, or
+`unit-test` for the packaged artifact, `emulation` for real hardware,
+formulas written by a library for computed spreadsheet values, or
 `user-report` for anything but the report itself.
 
 ## Three separate checks

@@ -2,6 +2,8 @@
 
 **Computed final state:** `{{state}}` (mode: {{mode}})
 
+**Deliverable:** {{deliverable}}
+
 {{claim_check}}
 
 ## Objective
@@ -21,6 +23,8 @@
 ## Open unknowns and contradictions
 
 {{open_items}}
+
+{{assumptions_section}}
 
 ## Limitations
 

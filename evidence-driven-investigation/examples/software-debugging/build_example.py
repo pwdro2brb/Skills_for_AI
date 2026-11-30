@@ -99,6 +99,12 @@ E("record_unknown", "--question", "Do real exports also use US thousands separat
   "--severity", "medium", "--domain", "data formats", "--required-authority", "primary-source",
   "--probe", "inspect a sample of real exports from every store")
 
+# The fix will have to return something for an empty store: declare that choice before building
+E("record_assumption", "--statement", "average_price returns None for a store without orders", "--value", "None",
+  "--severity", "medium", "--unknown", "U-0001",
+  "--basis", "no specification; None avoids inventing a price. The user or product owner decides (U-0001)",
+  "--location", "work/pricing.py", "--required-authority", "user-reported")
+
 # 7. Build the fix in a copy, then verify by a separate route ------------------------------------
 (ex.dir / "work").mkdir()
 shutil.copy(ex.dir / "fixed_pricing.py", ex.dir / "work" / "pricing.py")
@@ -128,11 +134,12 @@ E("record_finding", "--status", "VERIFIED", "--claim", "Stores without orders ca
 E("record_finding", "--status", "VERIFIED", "--claim", "The patched module handles every observed format and empty stores",
   "--claim-type", "function-works", "--verification", "E-0005", "--scope", "six tested inputs, patched module in work/")
 E("record_finding", "--status", "ASSUMED", "--claim", "Returning None for a store without orders is acceptable",
-  "--rationale", "no specification; None avoids inventing a price. Tracked as U-0001 for the user to decide",
+  "--rationale", "no specification; None avoids inventing a price. Tracked as U-0001 for the user to decide; "
+  "the code applies it as A-0001",
   "--unknown", "U-0001", "--scope", "average_price on empty input")
 E("update_investigation", "--conclusion",
   "There were two independent causes, not one: decimal commas (store_b) and stores without orders (store_c). "
   "Both were confirmed by controlled mutation and fixed; the fix passes all six required cases. "
-  "The empty-store return value is an assumption the user should confirm.",
+  "The empty-store return value is an assumption (A-0001, marked in work/pricing.py) the user should confirm.",
   "--claim-state", "COMPLETE_VERIFIED")
 print(ex.finish(rigorous=True))

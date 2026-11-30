@@ -38,7 +38,8 @@ Authorities and the source types they accept: references/authority-matrix.json
 
 AUTO_LINK = {"H": ("hypotheses", "supporting_evidence", "contradicting_evidence"),
              "U": ("unknowns", "supporting_evidence", "contradicting_evidence"),
-             "F": ("findings", "evidence", "contradicting_evidence")}
+             "F": ("findings", "evidence", "contradicting_evidence"),
+             "A": ("assumptions", "evidence", "contradicting_evidence")}
 
 
 def capture(path: Path, shown: int, method: str, excerpt: str) -> dict:

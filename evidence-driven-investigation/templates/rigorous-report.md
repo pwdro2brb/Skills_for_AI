@@ -2,6 +2,8 @@
 
 **Computed final state:** `{{state}}` (mode: {{mode}})
 
+**Deliverable:** {{deliverable}}
+
 {{claim_check}}
 
 ## 1. Objective
@@ -50,25 +52,29 @@
 
 {{unknowns}}
 
-## 11. Obligations
+## 11. Assumptions and code markers
+
+{{assumptions}}
+
+## 12. Obligations
 
 {{obligations}}
 
-## 12. Limitations
+## 13. Limitations
 
 {{limitations}}
 
-## 13. Reproduction
+## 14. Reproduction
 
 {{reproduction}}
 
-## 14. Authority extensions and warnings
+## 15. Authority extensions and warnings
 
 {{extensions}}
 
 {{warnings}}
 
-## 15. Final state
+## 16. Final state
 
 `{{state}}`. {{state_meaning}}
 

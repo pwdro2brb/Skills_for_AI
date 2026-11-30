@@ -2,8 +2,10 @@
 """Generate a Markdown report from the ledger.
 
 The final state in the report is always recomputed by evaluate_completion
-logic, never copied from the ledger. Contradictions, unknowns, out-of-scope
-items and limitations are always shown, including resolved ones.
+logic, never copied from the ledger, and so is the deliverable label (FINAL,
+FINAL_WITH_LIMITATIONS or NOT_VALIDATED). Contradictions, unknowns,
+assumptions, out-of-scope items and limitations are always shown, including
+resolved ones.
 
 Formats: concise (for the user) and rigorous (full audit trail).
 Output is deterministic for a given ledger. Refuses to overwrite --out
@@ -25,11 +27,17 @@ Examples:
   python scripts/generate_report.py --ledger inv.json --format rigorous --out report.md
 """
 
+DELIVERABLE_TEXT = {
+    "FINAL": "every obligation is verified separately; no critical or high unknown, contradiction or assumption is pending.",
+    "FINAL_WITH_LIMITATIONS": "usable as a final result within the limitations listed below.",
+    "NOT_VALIDATED": "a prototype. Do not use the code or its outputs as a final result.",
+}
+
 FINDING_ORDER = ["VERIFIED", "OBSERVED", "DERIVED", "INFERRED", "ASSUMED", "UNKNOWN",
                  "CONTRADICTED", "REJECTED", "OUT_OF_SCOPE"]
 
 MEANING = {
-    "COMPLETE_VERIFIED": "Every obligation is closed by separate verification of the required authority; no critical or high item is open.",
+    "COMPLETE_VERIFIED": "Every obligation is closed by separate verification of the required authority; no critical or high unknown, contradiction or assumption is open.",
     "COMPLETE_WITH_LIMITATIONS": "Every critical obligation is closed and verified, but some non-critical item is open, waived or out of scope, or a mode requirement is unmet. Read the limitations.",
     "PARTIALLY_VERIFIED": "Some obligations or findings are verified, but at least one closure gate fails. The conclusion is not complete.",
     "MITIGATED_NOT_RESOLVED": "A mitigation is verified but the root cause is not established.",
@@ -69,9 +77,38 @@ def render_invalid(ledger, errors) -> str:
     """Minimal report for a ledger that fails validation: no record is trusted."""
     meta = ledger.get("investigation") or {}
     return (f"# {meta.get('title', 'Investigation')}\n\n**Computed final state:** `NOT_COMPUTABLE`\n\n"
+            f"**Deliverable:** `NOT_VALIDATED` — {DELIVERABLE_TEXT['NOT_VALIDATED']}\n\n"
             f"The ledger is invalid, so no state can be computed and no record is reported as established.\n\n"
             f"## Objective\n\n{meta.get('objective', '—')}\n\n## Validation errors\n\n{bullets(errors)}\n\n"
             f"Fix the errors (scripts/validate_ledger.py) and generate the report again.\n")
+
+
+def deliverable_line(result) -> str:
+    label = result["deliverable"] if result else "NOT_VALIDATED"
+    text = f"`{label}` — {DELIVERABLE_TEXT[label]}"
+    pending = result["provisional_assumptions"] if result else []
+    if pending and label == "NOT_VALIDATED":
+        text += f" Provisional assumptions: {', '.join(pending)}."
+    elif pending:
+        text += f" Lower-severity assumptions still provisional, listed below: {', '.join(pending)}."
+    return text
+
+
+def assumption_rows(ledger, result):
+    markers = (result or {}).get("code_scan", {}).get("markers", {})
+    rows = []
+    for a in ledger.get("assumptions", []):
+        applied = markers.get(a["id"]) or ([f"{loc} (declared)" for loc in a["locations"]] or "—")
+        rests_on = a["evidence"] or "**no evidence**"
+        settled = (f"{a['resolution_rationale']} [{', '.join(a['resolution_evidence'])}]"
+                   if a["status"] != "PROVISIONAL" else "—")
+        rows.append((a["id"], a["severity"], a["status"], a["statement"], a["adopted_value"],
+                     a["unknowns"] or "—", rests_on, applied, settled))
+    return rows
+
+
+ASSUMPTION_HEADERS = ["ID", "Severity", "Status", "Assumption", "Adopted value", "Stands in for",
+                      "Rests on", "Applied in", "Settled by"]
 
 
 def render(ledger, fmt, result, errors) -> str:
@@ -121,6 +158,10 @@ def render(ledger, fmt, result, errors) -> str:
 
     values = {
         "title": meta["title"], "state": state, "mode": meta["mode"], "claim_check": claim_check,
+        "deliverable": deliverable_line(result),
+        "assumptions_section": ("## Assumptions the work depends on\n\n"
+                                + table(ASSUMPTION_HEADERS, assumption_rows(ledger, result))
+                                if ledger.get("assumptions") else ""),
         "objective": meta["objective"],
         "conclusion": ledger["conclusion"]["summary"] or "_No conclusion summary recorded._",
         "state_reasons": reasons, "findings": findings, "open_items": open_items,
@@ -172,6 +213,11 @@ def render(ledger, fmt, result, errors) -> str:
               (u["required_authority"] or "—") + (" (observation only)" if u["requires_observation"] else ""),
               f"{u['resolution_rationale']} [{', '.join(u['resolution_evidence'])}]" if u["status"] in core.CLOSED_UNKNOWN else u["blocked_reason"],
               u["recommended_probes"]) for u in ledger["unknowns"]])
+        values["assumptions"] = table(ASSUMPTION_HEADERS, assumption_rows(ledger, result))
+        scan = result["code_scan"] if result else None
+        if scan and (scan["files"] or scan["problems"]):
+            values["assumptions"] += (f"\n\nCode scan: {scan['files']} file(s) under code root `{scan['code_root']}`"
+                                      + (f"; problems:\n\n{bullets(scan['problems'])}" if scan["problems"] else "; no problems."))
         values["obligations"] = table(
             ["ID", "Severity", "Kind", "Status", "Claim", "Required authority", "Cases (evidence)", "Construction", "Verification", "Rationale"],
             [(o["id"], o["severity"], o["kind"], o["status"], o["claim"], o["required_authority"],
@@ -208,13 +254,13 @@ def main() -> int:
     args = p.parse_args()
 
     ledger = core.load_ledger(args.ledger)
-    issues = core.validate(ledger)
+    issues = core.validate(ledger, ledger_path=args.ledger)
     errors = [str(i) for i in issues if i.level == "error" and i.code != "X01"]  # a stale claim is shown, not fatal
     if errors and not args.allow_invalid:
         raise core.LedgerError("Ledger is invalid; fix it or pass --allow-invalid:\n" + "\n".join(errors), exit_code=2)
     if errors and args.format == "rigorous":
         raise core.LedgerError("the rigorous report needs a valid ledger; use --format concise --allow-invalid", exit_code=2)
-    result = None if errors else core.evaluate(ledger, _issues=issues)
+    result = None if errors else core.evaluate(ledger, _issues=issues, ledger_path=args.ledger)
     text = render(ledger, args.format, result, errors)
     if args.out:
         if args.out.exists() and not args.force:

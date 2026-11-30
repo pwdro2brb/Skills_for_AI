@@ -38,7 +38,7 @@ agente ──registra──▶ record_*.py ──▶ investigation.json ◀─�
 | `scripts/ledger_core.py` | Biblioteca compartilhada: leitura/escrita atômica, IDs, validação de schema, regras semânticas, avaliação. |
 | `scripts/*.py` | Um script por operação; cada um é uma camada fina sobre `ledger_core.py`. |
 | `templates/` | Ledger vazio de referência e os dois modelos de relatório. |
-| `examples/` | Quatro investigações reais, geradas pelos scripts a partir de execuções reais. |
+| `examples/` | Cinco investigações reais, geradas pelos scripts a partir de execuções reais. |
 | `evals/` | Casos, resultados esperados e grader determinístico. Comparação com/sem Skill fica para depois. |
 | `tests/` | Testes `unittest` dos scripts. |
 | `docs/` | Este documento e a análise das fontes. Não é lido pelo agente. |
@@ -72,6 +72,7 @@ Um arquivo por investigação, `investigation.json`, com estas coleções:
 | `C-` | `contradictions` | Conflitos entre afirmações ou evidências. |
 | `O-` | `obligations` | Requisitos verificáveis de conclusão. |
 | `F-` | `findings` | Afirmações materiais da conclusão, cada uma com um dos 9 estados epistêmicos. |
+| `A-` | `assumptions` | Valores ou regras que o trabalho adota sem confirmação, marcados no código (desde 1.1.0). |
 
 IDs são sequenciais por prefixo, nunca reutilizados, nunca apagados. Evidência
 invalidada continua no ledger com `status: INVALIDATED`.
@@ -129,9 +130,9 @@ ordem, e para no primeiro que se aplica:
 1. **Ledger inválido** → não avalia, sai com código 2 e lista os erros.
 2. **FAILED** — alguma obrigação crítica com status efetivo `FAILED`.
 3. **BLOCKED** — alguma obrigação crítica ou desconhecido crítico `BLOCKED`.
-4. **COMPLETE_VERIFIED** — todos os gates de fechamento (G1–G6) e de completude
-   (G7–G8) passam.
-5. **COMPLETE_WITH_LIMITATIONS** — G1–G6 passam, G7 ou G8 falha.
+4. **COMPLETE_VERIFIED** — todos os gates de fechamento (G1–G6, G9–G11) e de
+   completude (G7–G8) passam.
+5. **COMPLETE_WITH_LIMITATIONS** — G1–G6 e G9–G11 passam, G7 ou G8 falha.
 6. **MITIGATED_NOT_RESOLVED** — uma obrigação `kind: mitigation` fechada e uma
    `kind: root-cause` aberta.
 7. **PARTIALLY_VERIFIED** — pelo menos uma obrigação fechada ou uma conclusão
@@ -150,6 +151,13 @@ Gates:
 | G6 | O ledger registra limitações (`limitations` não vazio). |
 | G7 | Nada pendente fora do crítico: todas as obrigações fechadas (nenhuma `WAIVED`), nenhum desconhecido de severidade alta ou crítica em aberto ou fora de escopo, nenhuma contradição alta em aberto. |
 | G8 | Requisitos do modo (seção 6). |
+| G9 | Nenhuma premissa crítica `PROVISIONAL`; nenhuma premissa contradita sem estar `REJECTED`; nenhuma premissa provisória cujo desconhecido já foi resolvido. |
+| G10 | O código concorda com o ledger: cada local declarado de premissa provisória tem o marcador `ASSUMPTION A-…`, cada ocorrência do `code_pattern` está marcada, não há marcador de premissa inexistente ou rejeitada. |
+| G11 | Requisitos de domínio: em `finance`, uma obrigação crítica `amounts-conserved`. |
+
+O resultado traz ainda o rótulo da entrega (`deliverable`): `FINAL` para
+COMPLETE_VERIFIED, `FINAL_WITH_LIMITATIONS` para COMPLETE_WITH_LIMITATIONS e
+`NOT_VALIDATED` para todo o resto.
 
 "Status efetivo" significa: uma obrigação marcada `CLOSED` cujo fechamento não se
 sustenta (evidência invalidada, caso sem evidência, bloqueador aberto) já é
@@ -175,7 +183,8 @@ reabre o que dependia dela:
 - contradição `RESOLVED` que a cita na resolução → `OPEN`;
 - obrigação `CLOSED` que a cita como verificação ou caso → `OPEN`;
 - conclusão `VERIFIED` que a cita como verificação → `UNKNOWN`;
-- hipótese `VERIFIED` ou `REJECTED` que dependia dela → `TESTING`.
+- hipótese `VERIFIED` ou `REJECTED` que dependia dela → `TESTING`;
+- premissa `CONFIRMED` ou `REJECTED` que a cita na resolução → `PROVISIONAL`.
 
 Cada reabertura entra no `history` do registro com o motivo.
 
@@ -189,6 +198,18 @@ Cada reabertura entra no `history` do registro com o motivo.
 | **Rigidez da matriz de autoridade.** | Extensões por adaptador e por investigação, com justificativa. | Extensões mal justificadas enfraquecem a garantia; aparecem no relatório. |
 | **Agentes sem execução de código.** | As instruções funcionam sozinhas; schemas e templates permitem preencher o ledger à mão. | Sem scripts, o estado final volta a ser declarado pelo modelo. |
 | **Falsa sensação de rigor.** | Seção "What this project does not claim"; estado final mais fraco que `COMPLETE_VERIFIED` é o caso comum e é apresentado como tal. | — |
+| **Relatório rigoroso, código que não segue** (observado em teste real, versão 1.0.1): o desconhecido declarado vira constante no código. | Premissas `A-` com marcadores; G10 varre o código; rótulo `NOT_VALIDATED`; regra 11 e 12 do `SKILL.md`. | A varredura só vê o que o ledger declara; uma constante não registrada passa. Padrões, `--code-path` amplo e o crítico independente reduzem a lacuna. |
+
+### Por que a varredura do código acontece na avaliação, e não ao registrar
+
+O G10 lê os arquivos no momento em que `evaluate_completion.py` roda, em vez de
+confiar em um registro de "varredura feita". Assim o estado reflete o código
+como ele está, e editar o código depois de uma varredura limpa não preserva um
+resultado antigo. A varredura não roda a cada escrita no ledger (seria lenta e
+bloquearia registros enquanto o código está sendo escrito); só na avaliação, no
+relatório e na checagem de um `claimed_state`. Sem o caminho do ledger
+(`ledger_core.evaluate(ledger)` chamado como biblioteca), um ledger com locais
+declarados falha o G10 em vez de passar sem ter sido verificado.
 
 ## 9. Decisões menores
 

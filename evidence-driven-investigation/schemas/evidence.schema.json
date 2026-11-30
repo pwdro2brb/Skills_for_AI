@@ -121,7 +121,7 @@
       "type": "array",
       "items": {
         "type": "string",
-        "pattern": "^[EHPUCOF]-[0-9]{4,}$"
+        "pattern": "^[EHPUCOFA]-[0-9]{4,}$"
       },
       "uniqueItems": true
     },
@@ -129,7 +129,7 @@
       "type": "array",
       "items": {
         "type": "string",
-        "pattern": "^[EHPUCOF]-[0-9]{4,}$"
+        "pattern": "^[EHPUCOFA]-[0-9]{4,}$"
       },
       "uniqueItems": true
     },

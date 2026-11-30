@@ -1,5 +1,18 @@
 {
+  "code_scan": {
+    "checked": true,
+    "code_root": ".",
+    "files": 1,
+    "markers": {
+      "A-0001": [
+        "work/pricing.py:16"
+      ]
+    },
+    "problems": []
+  },
   "counts": {
+    "assumptions": 1,
+    "assumptions_provisional": 1,
     "contradictions": 0,
     "contradictions_open": 0,
     "evidence": 5,
@@ -12,6 +25,7 @@
     "unknowns": 2,
     "unknowns_open": 2
   },
+  "deliverable": "FINAL",
   "gates": [
     {
       "description": "At least one obligation exists",
@@ -60,10 +74,31 @@
       "failures": [],
       "id": "G8",
       "passed": true
+    },
+    {
+      "description": "No critical assumption is provisional and no assumption is contradicted",
+      "failures": [],
+      "id": "G9",
+      "passed": true
+    },
+    {
+      "description": "The code applies only declared assumptions, each marked where it is used",
+      "failures": [],
+      "id": "G10",
+      "passed": true
+    },
+    {
+      "description": "Domain requirements are met",
+      "failures": [],
+      "id": "G11",
+      "passed": true
     }
   ],
-  "ledger_digest": "ceeb7ae0c8327a925b7e6eb7c2a7cd21b7a2974350f00253f8fa3a03c40ffd58",
+  "ledger_digest": "3f936bc1415f808385bc3559b11d992d844267da38e131c239cb8aad5d343f81",
   "mode": "investigative",
+  "provisional_assumptions": [
+    "A-0001"
+  ],
   "reasons": [
     "all gates passed"
   ],

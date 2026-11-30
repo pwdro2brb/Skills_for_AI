@@ -102,8 +102,9 @@ python scripts/record_evidence.py --ledger L --invalidate E-0007 --reason "ran a
 Invalidation cascades to every record DERIVED from it, then reopens everything
 that relied on any of them: resolved unknowns and
 contradictions go back to OPEN, closed or failed obligations go back to OPEN,
-VERIFIED findings become UNKNOWN with a new unknown tracking them, and
-hypotheses that were verified, supported or rejected by it go back to TESTING.
+VERIFIED findings become UNKNOWN with a new unknown tracking them,
+hypotheses that were verified, supported or rejected by it go back to TESTING,
+and assumptions it confirmed or rejected go back to PROVISIONAL.
 Then record the corrected evidence as a new record.
 
 ## 7. Findings and their statuses
@@ -126,3 +127,8 @@ A finding (`F-0001`) is a material claim of the conclusion. Schema:
 There is no automatic promotion. Moving a finding from INFERRED to VERIFIED
 needs verification evidence that satisfies the claim type; restating it more
 confidently does not.
+
+An ASSUMED finding is a claim of the conclusion accepted provisionally. A value
+the work itself applies (a column, a rule, a file-name pattern in the code) is
+an assumption record (`A-`) instead, with markers in the code
+(`assumption-register.md`): only those are checked against the code.

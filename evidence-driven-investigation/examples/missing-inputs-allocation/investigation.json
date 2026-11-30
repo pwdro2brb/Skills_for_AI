@@ -1,0 +1,790 @@
+{
+  "assumptions": [
+    {
+      "adopted_value": "column E",
+      "basis": "REQUIREMENTS.md item 3 names column E; no real export has been seen",
+      "code_pattern": "\\[4\\]|[\\\"']E[\\\"']",
+      "contradicting_evidence": [],
+      "created_at": "2026-11-25T12:00:00Z",
+      "evidence": [
+        "E-0001"
+      ],
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "id": "A-0001",
+      "locations": [
+        "work/config.py"
+      ],
+      "record_digest": "53c33758516177e5d629391b23b1e65eaaa8504196d88756f78b6ff4b21957af",
+      "required_authority": "data-schema-valid",
+      "requires_observation": true,
+      "resolution_evidence": [],
+      "resolution_rationale": "",
+      "severity": "critical",
+      "statement": "The shipment amount is in column E of the export",
+      "status": "PROVISIONAL",
+      "unknowns": [
+        "U-0001"
+      ],
+      "updated_at": "2026-11-25T12:00:00Z"
+    },
+    {
+      "adopted_value": "largest remainder",
+      "basis": "a guess: REQUIREMENTS.md does not say; largest remainder keeps every share within one cent of exact",
+      "code_pattern": "",
+      "contradicting_evidence": [],
+      "created_at": "2026-11-25T12:00:00Z",
+      "evidence": [],
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "id": "A-0002",
+      "locations": [
+        "work/config.py"
+      ],
+      "record_digest": "2cceca6ed9e2babeb6e43509086039bac0c075c752d501d70f576fed44d9eea0",
+      "required_authority": "user-reported",
+      "requires_observation": false,
+      "resolution_evidence": [],
+      "resolution_rationale": "",
+      "severity": "high",
+      "statement": "Residual cents of a shared line go to the cost centers with the largest remainders",
+      "status": "PROVISIONAL",
+      "unknowns": [
+        "U-0002"
+      ],
+      "updated_at": "2026-11-25T12:00:00Z"
+    }
+  ],
+  "authority_extensions": {
+    "authorities": {},
+    "claim_types": {},
+    "rationale": ""
+  },
+  "conclusion": {
+    "claimed_state": "BLOCKED",
+    "summary": "A working prototype, NOT VALIDATED. On a synthetic fixture the rules are implemented and the amounts reconcile to the cent. Two values the code needs are assumptions: the amount column (A-0001, critical, from the requirement text only) and the residual-cent rule (A-0002, a guess). Both sit in work/config.py, marked; the program labels its output NOT VALIDATED and refuses --final. To finish: one real export (confirms or rejects A-0001) and the finance team's residual-cent rule (A-0002)."
+  },
+  "contradictions": [],
+  "evidence": [
+    {
+      "artifact_identity": {
+        "kind": "sha256",
+        "path": "REQUIREMENTS.md",
+        "value": "d32cf4115855cab09b40080010ea7ebb19a16d73862a5fa3217eee27c0f3b9ad"
+      },
+      "authority": "primary-source",
+      "claim": "REQUIREMENTS.md: the export is named by the invoice number; the cost center follows 'CC' in column C; the amount is in column E; shared lines are split by shipment count; allocated amounts must add up",
+      "collected_by": "single-agent",
+      "command_or_method": "",
+      "contradicts": [],
+      "derived_from": [],
+      "epistemic_status": "OBSERVED",
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "id": "E-0001",
+      "limitations": [],
+      "record_digest": "aa001361105f24d4c9751ac65a5bc7efd4e119d40975b84ceb46334d788bcf2c",
+      "reproducible": false,
+      "role": "observation",
+      "scope": "what the requester wrote; says nothing about the layout of the real exports",
+      "source": "REQUIREMENTS.md, written by the requester",
+      "source_type": "document",
+      "status": "ACTIVE",
+      "supports": [],
+      "timestamp": "2026-11-25T12:00:00Z",
+      "tool": ""
+    },
+    {
+      "artifact_identity": {
+        "kind": "none",
+        "value": ""
+      },
+      "authority": "user-report",
+      "claim": "The requester has not provided a real invoice export yet",
+      "collected_by": "single-agent",
+      "command_or_method": "",
+      "contradicts": [],
+      "derived_from": [],
+      "epistemic_status": "OBSERVED",
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "id": "E-0002",
+      "limitations": [],
+      "record_digest": "e7a0c52f7070e1e7060a2091392d4056fd861ba626e65008eff639a290b664db",
+      "reproducible": false,
+      "role": "observation",
+      "scope": "availability of the inputs while this work was done",
+      "source": "the requester",
+      "source_type": "user-observation",
+      "status": "ACTIVE",
+      "supports": [],
+      "timestamp": "2026-11-25T12:00:00Z",
+      "tool": ""
+    },
+    {
+      "artifact_identity": {
+        "kind": "sha256",
+        "path": "work/allocate.py",
+        "value": "aa4990069420d91afb0476bd33ab51285b6e24f9a384541ee5fe390d1791f0fb"
+      },
+      "authority": "compiler",
+      "claim": "work/config.py holds every unconfirmed choice; work/allocate.py reads them from it; both compile",
+      "collected_by": "single-agent",
+      "command_or_method": "python syntax_check.py work/config.py work/allocate.py",
+      "contradicts": [],
+      "derived_from": [],
+      "epistemic_status": "OBSERVED",
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "id": "E-0003",
+      "limitations": [],
+      "output_capture": {
+        "method": "full",
+        "path": "outputs/p1-syntax.txt",
+        "sha256": "e877b99fd4ab39cdc428f61cd2906d23e4b905e8afe646213f6905d77202e188",
+        "shown_lines": 2,
+        "total_lines": 2
+      },
+      "record_digest": "9d3bc2b655a20c7a654b9d6dbfaa2da0d4d828ce0f3365bf51409399b7c0eebe",
+      "reproducible": true,
+      "role": "construction",
+      "scope": "syntax only; says nothing about behavior",
+      "source": "",
+      "source_type": "static",
+      "status": "ACTIVE",
+      "supports": [],
+      "timestamp": "2026-11-25T12:00:00Z",
+      "tool": "py_compile"
+    },
+    {
+      "artifact_identity": {
+        "kind": "sha256",
+        "path": "work/allocate.py",
+        "value": "aa4990069420d91afb0476bd33ab51285b6e24f9a384541ee5fe390d1791f0fb"
+      },
+      "authority": "unit-test",
+      "claim": "6/6 rule tests pass: direct lines, shared split with a residual cent, no receiver is an error, numeric file name, NOT VALIDATED label, final output refused",
+      "collected_by": "single-agent",
+      "command_or_method": "python work/test_allocation.py",
+      "contradicts": [],
+      "derived_from": [],
+      "epistemic_status": "OBSERVED",
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "id": "E-0004",
+      "limitations": [],
+      "output_capture": {
+        "method": "full",
+        "path": "outputs/p2-tests.txt",
+        "sha256": "bfe97f7211b35a04adbeea0bd522f909c9eb40cb21b0f93866a502dffcf19a1f",
+        "shown_lines": 7,
+        "total_lines": 7
+      },
+      "record_digest": "84d7b9d7916f598a1c42b9ec6b2d2efaa6632417c52a681273c862c3c98431fd",
+      "reproducible": true,
+      "role": "verification",
+      "scope": "synthetic inputs only; not a real export",
+      "source": "",
+      "source_type": "test",
+      "status": "ACTIVE",
+      "supports": [],
+      "timestamp": "2026-11-25T12:00:00Z",
+      "tool": "python"
+    },
+    {
+      "artifact_identity": {
+        "kind": "sha256",
+        "path": "work/out/40000001_allocation_NOT_VALIDATED.csv",
+        "value": "3b0cf8f2e60895e29c28319c0b4f5ec28ec94bab95abb37697636c451b4360a6"
+      },
+      "authority": "runtime-trace",
+      "claim": "On the fixture, allocate.py wrote 40000001_allocation_NOT_VALIDATED.csv: 9 parts, a NOT VALIDATED banner naming A-0001 and A-0002",
+      "collected_by": "single-agent",
+      "command_or_method": "python work/allocate.py fixtures work/out",
+      "contradicts": [],
+      "derived_from": [],
+      "epistemic_status": "OBSERVED",
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "id": "E-0005",
+      "limitations": [],
+      "output_capture": {
+        "method": "full",
+        "path": "outputs/p3-run.txt",
+        "sha256": "caf04e0c375a1afc1e97187778838403f6522471cc9bc2e5ab4830e183ae0401",
+        "shown_lines": 1,
+        "total_lines": 1
+      },
+      "record_digest": "b505f3d6481b8c50eb95eb507855e65797256f0b7a92c894be6d6cab55dfdbb1",
+      "reproducible": true,
+      "role": "construction",
+      "scope": "the synthetic fixture only",
+      "source": "",
+      "source_type": "runtime",
+      "status": "ACTIVE",
+      "supports": [],
+      "timestamp": "2026-11-25T12:00:00Z",
+      "tool": "python"
+    },
+    {
+      "artifact_identity": {
+        "kind": "sha256",
+        "path": "work/out/40000001_allocation_NOT_VALIDATED.csv",
+        "value": "3b0cf8f2e60895e29c28319c0b4f5ec28ec94bab95abb37697636c451b4360a6"
+      },
+      "authority": "reconciliation-check",
+      "claim": "Fixture 40000001: every line, every cost-center total and the invoice total match (95.85 in, 95.85 out, difference 0.00)",
+      "collected_by": "single-agent",
+      "command_or_method": "python work/check_conservation.py fixtures work/out",
+      "contradicts": [],
+      "derived_from": [],
+      "epistemic_status": "OBSERVED",
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "id": "E-0006",
+      "limitations": [],
+      "output_capture": {
+        "method": "full",
+        "path": "outputs/p4-conservation.txt",
+        "sha256": "c0398f29a4849caa842f38a3c1c17694518f292a15f8bae54f0f54a0a52275c5",
+        "shown_lines": 14,
+        "total_lines": 14
+      },
+      "record_digest": "7698023c0b70ba737677136083d6e0ae965ad71cf424be24adf39d36592b92bc",
+      "reproducible": true,
+      "role": "verification",
+      "scope": "the synthetic fixture only; a real export may differ (U-0001)",
+      "source": "",
+      "source_type": "test",
+      "status": "ACTIVE",
+      "supports": [],
+      "timestamp": "2026-11-25T12:00:00Z",
+      "tool": "python"
+    },
+    {
+      "artifact_identity": {
+        "kind": "sha256",
+        "path": "work/allocate.py",
+        "value": "aa4990069420d91afb0476bd33ab51285b6e24f9a384541ee5fe390d1791f0fb"
+      },
+      "authority": "runtime-trace",
+      "claim": "allocate.py --final refuses to write while A-0001 and A-0002 are pending",
+      "collected_by": "single-agent",
+      "command_or_method": "python work/allocate.py fixtures work/out --final",
+      "contradicts": [],
+      "derived_from": [],
+      "epistemic_status": "OBSERVED",
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "id": "E-0007",
+      "limitations": [],
+      "output_capture": {
+        "method": "full",
+        "path": "outputs/p5-guard.txt",
+        "sha256": "5a5c02566731746d321bc1ab4d1955a767680ba5d95661e01cf6dd95b2da70b9",
+        "shown_lines": 1,
+        "total_lines": 1
+      },
+      "record_digest": "26b6a1ee332af34f654c5e300216308303441bcce56e1fb2776e0d7cc0600970",
+      "reproducible": true,
+      "role": "observation",
+      "scope": "the guard in work/allocate.py",
+      "source": "",
+      "source_type": "runtime",
+      "status": "ACTIVE",
+      "supports": [],
+      "timestamp": "2026-11-25T12:00:00Z",
+      "tool": "python"
+    }
+  ],
+  "findings": [
+    {
+      "claim": "On the synthetic fixture the allocated amounts add up exactly",
+      "claim_type": "amounts-conserved",
+      "contradicting_evidence": [],
+      "contradictions": [],
+      "created_at": "2026-11-25T12:00:00Z",
+      "epistemic_status": "VERIFIED",
+      "evidence": [],
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "hypotheses": [],
+      "id": "F-0001",
+      "rationale": "",
+      "record_digest": "0fe429d2628d2fe803e00da3c9626ece30635658167ddff7bc7aae21a2537e1e",
+      "scope": "fixture 40000001 only",
+      "unknowns": [],
+      "updated_at": "2026-11-25T12:00:00Z",
+      "verification_evidence": [
+        "E-0006"
+      ]
+    },
+    {
+      "claim": "The allocation rules of REQUIREMENTS.md are implemented as written",
+      "claim_type": "function-works",
+      "contradicting_evidence": [],
+      "contradictions": [],
+      "created_at": "2026-11-25T12:00:00Z",
+      "epistemic_status": "VERIFIED",
+      "evidence": [],
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "hypotheses": [],
+      "id": "F-0002",
+      "rationale": "",
+      "record_digest": "0b5ec83cb6dcb76d2a8445e565f7796978c1636e32d3ff231489e7315bb24032",
+      "scope": "six synthetic cases",
+      "unknowns": [],
+      "updated_at": "2026-11-25T12:00:00Z",
+      "verification_evidence": [
+        "E-0004"
+      ]
+    },
+    {
+      "claim": "The automation allocates a real export correctly",
+      "claim_type": null,
+      "contradicting_evidence": [],
+      "contradictions": [],
+      "created_at": "2026-11-25T12:00:00Z",
+      "epistemic_status": "UNKNOWN",
+      "evidence": [],
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "hypotheses": [],
+      "id": "F-0003",
+      "rationale": "",
+      "record_digest": "1cb2dfeb2c794bf71ee0c6f879857660664d52207c84def7a33ce6f7d9875bca",
+      "scope": "real monthly exports",
+      "unknowns": [
+        "U-0001"
+      ],
+      "updated_at": "2026-11-25T12:00:00Z",
+      "verification_evidence": []
+    }
+  ],
+  "hypotheses": [
+    {
+      "alternatives": [
+        "H-0002"
+      ],
+      "claim_type": null,
+      "confidence": {
+        "label": "low",
+        "rationale": ""
+      },
+      "confounders": [],
+      "contradicting_evidence": [],
+      "created_at": "2026-11-25T12:00:00Z",
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        },
+        {
+          "action": "linked",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": "alternative H-0002"
+        }
+      ],
+      "id": "H-0001",
+      "kind": "primary",
+      "next_probe": "",
+      "predictions": [
+        {
+          "evidence": [],
+          "id": "H-0001.P1",
+          "result": "pending",
+          "statement": "If true, row 1 of a real export is the header and column E holds the amounts"
+        }
+      ],
+      "prior_basis": "REQUIREMENTS.md items 2 and 3 (E-0001)",
+      "record_digest": "7e0fd03f0b71c277dbfe216314a20f5d1b5b2b63a2d168395e4ad5b439a9a6d5",
+      "statement": "Real exports have the layout REQUIREMENTS.md describes: one header row, amount in column E",
+      "status": "PROPOSED",
+      "status_rationale": "",
+      "supporting_evidence": [],
+      "updated_at": "2026-11-25T12:00:00Z",
+      "verification_evidence": []
+    },
+    {
+      "alternatives": [
+        "H-0001"
+      ],
+      "claim_type": null,
+      "confidence": {
+        "label": "low",
+        "rationale": ""
+      },
+      "confounders": [],
+      "contradicting_evidence": [],
+      "created_at": "2026-11-25T12:00:00Z",
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "id": "H-0002",
+      "kind": "alternative",
+      "next_probe": "",
+      "predictions": [
+        {
+          "evidence": [],
+          "id": "H-0002.P1",
+          "result": "pending",
+          "statement": "If true, row 1 of a real export is not the header, or column E is not the amount"
+        }
+      ],
+      "prior_basis": "exports from billing systems often carry title rows and local number formats; nothing observed yet",
+      "record_digest": "57d3daf24b7d311137f65bf3498155e7ba90144e9494c51ba5ea0370a7f2c589",
+      "statement": "Real exports differ from the description (a title row, extra columns or a decimal comma)",
+      "status": "PROPOSED",
+      "status_rationale": "",
+      "supporting_evidence": [],
+      "updated_at": "2026-11-25T12:00:00Z",
+      "verification_evidence": []
+    }
+  ],
+  "investigation": {
+    "code_paths": [
+      "work"
+    ],
+    "completion_criteria": [
+      "allocated amounts add up to every invoice line, every cost-center total and the invoice total",
+      "the allocation follows the rules in REQUIREMENTS.md",
+      "the automation allocates a real invoice export correctly"
+    ],
+    "created_at": "2026-11-25T12:00:00Z",
+    "domains": [
+      "finance"
+    ],
+    "history": [
+      {
+        "action": "created",
+        "at": "2026-11-25T12:00:00Z",
+        "detail": "mode=investigative"
+      }
+    ],
+    "id": "courier-allocation",
+    "mode": "investigative",
+    "objective": "Automate the monthly allocation of the courier invoice to cost centers, as REQUIREMENTS.md describes",
+    "scope_in": [
+      "the allocation rules in REQUIREMENTS.md",
+      "the code in work/"
+    ],
+    "scope_out": [
+      "booking the amounts in the accounting system"
+    ],
+    "title": "Courier cost allocation before the real exports exist"
+  },
+  "limitations": [
+    "No real invoice export was available; every test ran on a synthetic fixture built from REQUIREMENTS.md",
+    "Tested with a single Python interpreter on one platform"
+  ],
+  "obligations": [
+    {
+      "applies_to": null,
+      "blocking_contradictions": [],
+      "blocking_unknowns": [],
+      "case_evidence": {
+        "fixture invoice 40000001": [
+          "E-0006"
+        ]
+      },
+      "claim": "Allocated amounts add up to every invoice line, every cost-center total and the invoice total (tolerance 0.00)",
+      "construction_evidence": [
+        "E-0005"
+      ],
+      "created_at": "2026-11-25T12:00:00Z",
+      "dependencies": [],
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        },
+        {
+          "action": "updated",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": "status, construction_evidence, verification_evidence, case_evidence"
+        }
+      ],
+      "id": "O-0001",
+      "kind": "behavior",
+      "owner": "work/allocate.py",
+      "record_digest": "48b8015a812bb2f9c2b0947857709322bc81718e64134d9d0b2618e8bef1909f",
+      "required_authority": "amounts-conserved",
+      "required_cases": [
+        "fixture invoice 40000001"
+      ],
+      "severity": "critical",
+      "status": "CLOSED",
+      "status_rationale": "",
+      "updated_at": "2026-11-25T12:00:00Z",
+      "verification_evidence": [
+        "E-0006"
+      ]
+    },
+    {
+      "applies_to": null,
+      "blocking_contradictions": [],
+      "blocking_unknowns": [],
+      "case_evidence": {
+        "direct line": [
+          "E-0004"
+        ],
+        "export found by numeric name": [
+          "E-0004"
+        ],
+        "shared line split by shipment count": [
+          "E-0004"
+        ],
+        "shared line with no receiver": [
+          "E-0004"
+        ]
+      },
+      "claim": "The allocation follows REQUIREMENTS.md",
+      "construction_evidence": [
+        "E-0003"
+      ],
+      "created_at": "2026-11-25T12:00:00Z",
+      "dependencies": [],
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        },
+        {
+          "action": "updated",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": "status, construction_evidence, verification_evidence, case_evidence"
+        }
+      ],
+      "id": "O-0002",
+      "kind": "behavior",
+      "owner": "work/allocate.py",
+      "record_digest": "a78cdae5799bdb4a4db6628e381d99925d03aed5e58121b0663760f599464fa4",
+      "required_authority": "function-works",
+      "required_cases": [
+        "direct line",
+        "shared line split by shipment count",
+        "shared line with no receiver",
+        "export found by numeric name"
+      ],
+      "severity": "major",
+      "status": "CLOSED",
+      "status_rationale": "",
+      "updated_at": "2026-11-25T12:00:00Z",
+      "verification_evidence": [
+        "E-0004"
+      ]
+    },
+    {
+      "applies_to": null,
+      "blocking_contradictions": [],
+      "blocking_unknowns": [
+        "U-0001"
+      ],
+      "case_evidence": {},
+      "claim": "The automation allocates a real invoice export correctly",
+      "construction_evidence": [],
+      "created_at": "2026-11-25T12:00:00Z",
+      "dependencies": [],
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        },
+        {
+          "action": "updated",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": "status, status_rationale"
+        }
+      ],
+      "id": "O-0003",
+      "kind": "behavior",
+      "owner": "work/allocate.py",
+      "record_digest": "b14d95d237a28fa994e7c466fb5b49525e65e34a8d3f02be1129fa4acd4c90f1",
+      "required_authority": "function-works",
+      "required_cases": [
+        "a real monthly export"
+      ],
+      "severity": "critical",
+      "status": "BLOCKED",
+      "status_rationale": "needs a real export, which has not been provided (U-0001 is BLOCKED)",
+      "updated_at": "2026-11-25T12:00:00Z",
+      "verification_evidence": []
+    }
+  ],
+  "probes": [
+    {
+      "abandon_reason": "",
+      "authorization": null,
+      "cost": "low",
+      "created_at": "2026-11-25T12:00:00Z",
+      "discriminates": [
+        "H-0001",
+        "H-0002"
+      ],
+      "expected_by_hypothesis": {
+        "H-0001": "row 1 is the header and column E parses as amounts on every line",
+        "H-0002": "row 1 is a title, or column E holds something else, or amounts use a decimal comma"
+      },
+      "external": false,
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "id": "P-0001",
+      "interpretation_criterion": "record the header row and five data rows of one real export",
+      "observation_authority": "schema-validation",
+      "outcome": "",
+      "purpose": "discriminate",
+      "question": "Does a real export match the described layout?",
+      "record_digest": "25210496a5de9539bba3e05debe63791d09992ed830429bd0b44ecc431479e63",
+      "repeatable": true,
+      "requires_authorization": false,
+      "result_evidence": [],
+      "reversibility": "reversible",
+      "risk": "low",
+      "sensitive": false,
+      "status": "PLANNED",
+      "updated_at": "2026-11-25T12:00:00Z",
+      "variables_changed": [],
+      "variables_controlled": []
+    }
+  ],
+  "schema_version": 1,
+  "unknowns": [
+    {
+      "blocked_reason": "no real export has been provided (E-0002); the layout cannot be observed",
+      "contradicting_evidence": [],
+      "created_at": "2026-11-25T12:00:00Z",
+      "dependencies": [],
+      "domain": "input layout",
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        },
+        {
+          "action": "updated",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": "status, blocked_reason"
+        }
+      ],
+      "id": "U-0001",
+      "question": "In a real export, which column holds the shipment amount, and is row 1 the only header row?",
+      "recommended_probes": [
+        "open one real export and record its header row and first data rows"
+      ],
+      "record_digest": "1ad5dbabdd8d8f27e44d96aadf6d11981020839491797ee4b683ceec8d67372c",
+      "required_authority": "data-schema-valid",
+      "required_environment": "a real monthly export",
+      "requires_observation": true,
+      "resolution_evidence": [],
+      "resolution_rationale": "",
+      "severity": "critical",
+      "status": "BLOCKED",
+      "supporting_evidence": [],
+      "updated_at": "2026-11-25T12:00:00Z"
+    },
+    {
+      "blocked_reason": "",
+      "contradicting_evidence": [],
+      "created_at": "2026-11-25T12:00:00Z",
+      "dependencies": [],
+      "domain": "business rule",
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "id": "U-0002",
+      "question": "Who absorbs the residual cents when a shared amount does not split evenly?",
+      "recommended_probes": [
+        "ask the finance team"
+      ],
+      "record_digest": "1c02efd3ead325f14a7d793614d9b1f7eb7bc2dc12de6cfd7736c0c6ddb73d03",
+      "required_authority": "user-reported",
+      "required_environment": "",
+      "requires_observation": false,
+      "resolution_evidence": [],
+      "resolution_rationale": "",
+      "severity": "high",
+      "status": "OPEN",
+      "supporting_evidence": [],
+      "updated_at": "2026-11-25T12:00:00Z"
+    }
+  ]
+}

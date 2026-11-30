@@ -1,4 +1,37 @@
 {
+  "assumptions": [
+    {
+      "adopted_value": "None",
+      "basis": "no specification; None avoids inventing a price. The user or product owner decides (U-0001)",
+      "code_pattern": "",
+      "contradicting_evidence": [],
+      "created_at": "2026-11-25T12:00:00Z",
+      "evidence": [],
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "id": "A-0001",
+      "locations": [
+        "work/pricing.py"
+      ],
+      "record_digest": "ed91e2372b60405a687ac2f15f8530c96150348aefe87c4e8f71d870d57ced68",
+      "required_authority": "user-reported",
+      "requires_observation": false,
+      "resolution_evidence": [],
+      "resolution_rationale": "",
+      "severity": "medium",
+      "statement": "average_price returns None for a store without orders",
+      "status": "PROVISIONAL",
+      "unknowns": [
+        "U-0001"
+      ],
+      "updated_at": "2026-11-25T12:00:00Z"
+    }
+  ],
   "authority_extensions": {
     "authorities": {},
     "claim_types": {},
@@ -6,7 +39,7 @@
   },
   "conclusion": {
     "claimed_state": "COMPLETE_VERIFIED",
-    "summary": "There were two independent causes, not one: decimal commas (store_b) and stores without orders (store_c). Both were confirmed by controlled mutation and fixed; the fix passes all six required cases. The empty-store return value is an assumption the user should confirm."
+    "summary": "There were two independent causes, not one: decimal commas (store_b) and stores without orders (store_c). Both were confirmed by controlled mutation and fixed; the fix passes all six required cases. The empty-store return value is an assumption (A-0001, marked in work/pricing.py) the user should confirm."
   },
   "contradictions": [],
   "evidence": [
@@ -133,7 +166,7 @@
       "artifact_identity": {
         "kind": "sha256",
         "path": "work/pricing.py",
-        "value": "e923431e2423e2f38f0a805bd92e4c5ae4b4e9cea5c118fedad5ac1b5b6fecaf"
+        "value": "22293b87e79459218e7b01ddd9cf4fea23127b92c72932a5abb16bed61d1cf32"
       },
       "authority": "static-analysis",
       "claim": "Patch: parse_price accepts comma decimals with dot thousands; average_price returns None for no orders",
@@ -154,11 +187,11 @@
       "output_capture": {
         "method": "full",
         "path": "outputs/construction-diff.txt",
-        "sha256": "01aa91e11de658aa0fa7461f4262db49fc889b8866a189764dd739828bafff23",
+        "sha256": "48ab7f9386ed45222fc3e42639486a5790ab449677d4fc64ddb0df8862b4955b",
         "shown_lines": 23,
         "total_lines": 23
       },
-      "record_digest": "f88366cfafd1333d04382d52ddd5b31169dbddfb66d290532c5ed90686654576",
+      "record_digest": "6542fd4afd79f9670ad2ddf76fdd53da26ab4096d924baaf49083f90a1ade07e",
       "reproducible": true,
       "role": "construction",
       "scope": "the textual change only; says nothing about behavior",
@@ -173,7 +206,7 @@
       "artifact_identity": {
         "kind": "sha256",
         "path": "work/pricing.py",
-        "value": "e923431e2423e2f38f0a805bd92e4c5ae4b4e9cea5c118fedad5ac1b5b6fecaf"
+        "value": "22293b87e79459218e7b01ddd9cf4fea23127b92c72932a5abb16bed61d1cf32"
       },
       "authority": "unit-test",
       "claim": "6/6 required cases pass on work/pricing.py, including store_a's unchanged average 16.58",
@@ -198,7 +231,7 @@
         "shown_lines": 7,
         "total_lines": 7
       },
-      "record_digest": "d8922fc6960017c26a4c0f92fd4b9f6eac3cee478c69dbefc647213a9dee194b",
+      "record_digest": "4d10f8b60871630de22da9387027678262e0e4a24dc9dae26c09f8375ab0c835",
       "reproducible": true,
       "role": "verification",
       "scope": "six inputs on the patched module; not the deployed application",
@@ -336,8 +369,8 @@
       ],
       "hypotheses": [],
       "id": "F-0005",
-      "rationale": "no specification; None avoids inventing a price. Tracked as U-0001 for the user to decide",
-      "record_digest": "32755f4bd18d19efc72f036cae5dded44c0aa0844efca7cc7b27221aba5643d5",
+      "rationale": "no specification; None avoids inventing a price. Tracked as U-0001 for the user to decide; the code applies it as A-0001",
+      "record_digest": "9c6d45f89cacf586d362d1f25a666b27e77ad5b030b79024ca412bea103fb9ca",
       "scope": "average_price on empty input",
       "unknowns": [
         "U-0001"

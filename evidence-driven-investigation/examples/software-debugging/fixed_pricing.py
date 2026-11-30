@@ -13,5 +13,5 @@ def average_price(rows):
     """Average price, or None when there are no orders (no price to average)."""
     prices = [parse_price(r["price"]) for r in rows]
     if not prices:
-        return None
+        return None  # ASSUMPTION A-0001: no specification for stores without orders (U-0001)
     return sum(prices) / len(prices)

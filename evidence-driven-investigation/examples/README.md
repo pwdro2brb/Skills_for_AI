@@ -1,23 +1,24 @@
 # Examples
 
-Four investigations produced by running the skill's scripts exactly as an agent
+Five investigations produced by running the skill's scripts exactly as an agent
 would, with real probes. Every file in each folder's `outputs/`, every ledger,
 completion result and report is real output. `tests/test_examples.py` rebuilds
 them from `build_example.py` and checks they are byte-identical.
 
 | Example | Mode | Computed state | What it shows |
 | --- | --- | --- | --- |
-| [software-debugging](software-debugging/) | investigative | `COMPLETE_VERIFIED` | Two independent causes behind one symptom; root cause by controlled mutation; fix verified separately from construction; an assumption tracked as an unknown |
+| [software-debugging](software-debugging/) | investigative | `COMPLETE_VERIFIED` | Two independent causes behind one symptom; root cause by controlled mutation; fix verified separately from construction; the empty-store return value tracked as an unknown and as an assumption marked in the code |
 | [reverse-engineering](reverse-engineering/) | investigative | `COMPLETE_VERIFIED` | A byte that changes with the speed is a checksum, not the speed; user claim recorded as a contradiction and resolved with new evidence; codec round trip |
 | [mathematical-investigation](mathematical-investigation/) | **rigorous** | `COMPLETE_WITH_LIMITATIONS` | n²+n+41 is prime for 40 cases and fails at n=40; numerical cases refused as proof; independent check; **no independent critic, so the skill refuses COMPLETE_VERIFIED** |
 | [data-analysis](data-analysis/) | investigative | `COMPLETE_WITH_LIMITATIONS` | A strong association explained by a confounder; analysis plan recorded before running; causal claim kept INFERRED; open measurement unknown |
+| [missing-inputs-allocation](missing-inputs-allocation/) | investigative, finance | `BLOCKED`, deliverable `NOT_VALIDATED` | An allocation built before the real files exist: assumptions marked in a configuration point; **the code scan catches a draft that hard-codes the amount column**; confirming an assumption with its own basis refused; amounts reconciled on a fixture; the program refuses a final output |
 
 Each folder contains:
 
 - the fixtures and probe programs (synthetic, written for the example);
 - `build_example.py`: the exact sequence of script calls;
 - `investigation.json`: the ledger;
-- `completion.json`: output of `evaluate_completion.py --json`;
+- `completion.json`: output of `evaluate_completion.py --json` (state, deliverable label, gates, code scan);
 - `report.md` and `report-rigorous.md`: output of `generate_report.py`;
 - `outputs/`: captured probe outputs, including the **refusals** the scripts
   produced when the example tried to close something too early

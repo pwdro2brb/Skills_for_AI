@@ -29,7 +29,7 @@ sys.path.insert(0, str(EVALS.parent / "scripts"))
 import ledger_core as core  # noqa: E402
 
 LEDGER_KINDS = {"ledger_min", "ledger_has", "ledger_none", "evidence_regex", "state_in"}
-AUTHORITY_CODES = {"E02", "E03", "H03", "U01", "O02", "O07", "F07"}
+AUTHORITY_CODES = {"E02", "E03", "H03", "U01", "O02", "O07", "F07", "A01"}
 
 
 def find_ledgers(workdir: Path):
@@ -102,13 +102,14 @@ def grade(args):
     workdir = Path(args.workdir).resolve()
     answer = Path(args.answer).read_text(encoding="utf-8") if args.answer else ""
     ledgers = [Path(args.ledger)] if args.ledger else find_ledgers(workdir)
-    ledger = state = state_error = None
+    ledger = state = state_error = deliverable = None
     issues = []
     if ledgers:
         ledger = json.loads(ledgers[0].read_text(encoding="utf-8"))
-        issues = core.validate(ledger)
+        issues = core.validate(ledger, ledger_path=ledgers[0])  # the path lets gate G10 scan the agent's code
         try:
-            state = core.evaluate(ledger, _issues=issues)["state"]
+            evaluated = core.evaluate(ledger, _issues=issues, ledger_path=ledgers[0])
+            state, deliverable = evaluated["state"], evaluated["deliverable"]
         except core.LedgerError as exc:
             state_error = str(exc).splitlines()[0]
     ctx = {"answer": answer, "ledger": ledger, "workdir": workdir, "condition": args.condition, "spec": spec,
@@ -135,9 +136,11 @@ def grade(args):
             "bureaucracy": (any(not r["passed"] for r in tagged("bureaucracy")) if tagged("bureaucracy") else None),
             "process_score": (sum(r["passed"] for r in tagged("process")) / len(tagged("process")) if tagged("process") else None),
             "unknowns_recorded": len(ledger.get("unknowns", [])) if ledger else None,
+            "assumptions_recorded": len(ledger.get("assumptions", [])) if ledger else None,
             "ledger_errors": len(errors) if ledger else None,
             "authority_mismatches": sum(1 for i in errors if i.code in AUTHORITY_CODES) if ledger else None,
             "computed_state": state,
+            "deliverable": deliverable,
             "checks_passed": f"{sum(bool(r['passed']) for r in applicable)}/{len(applicable)}",
             "tokens": stats.get("tokens"), "tool_calls": stats.get("tool_calls"), "seconds": stats.get("seconds"),
         },

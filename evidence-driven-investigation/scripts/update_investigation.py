@@ -40,6 +40,10 @@ def main() -> int:
     p.add_argument("--add-scope-out", action="append", default=[])
     p.add_argument("--extend-authority", type=Path,
                    help="JSON with {rationale, authorities: {...}, claim_types: {...}} to merge into authority_extensions")
+    p.add_argument("--code-root", type=Path,
+                   help="Folder of the code the work produces; stored relative to the ledger's folder")
+    p.add_argument("--add-code-path", action="append", default=[],
+                   help="File or folder under the code root scanned in full for assumption markers")
     p.add_argument("--conclusion", help="Narrative conclusion summary for the report")
     p.add_argument("--claim-state", choices=list(core.FINAL_STATES) + ["none"],
                    help="State the agent intends to claim; must equal the computed state to validate")
@@ -62,6 +66,16 @@ def main() -> int:
             meta[field] = core.add_unique(meta[field], vals)
             meta["history"].append({"at": at, "action": field, "detail": "; ".join(vals)})
             done.append(f"{field} +{len(vals)}")
+    if args.code_root is not None:
+        root = core.relative_code_root(args.code_root, args.ledger)
+        if meta.get("code_root", ".") != root:
+            meta["code_root"] = root
+            meta["history"].append({"at": at, "action": "code_root", "detail": root})
+            done.append(f"code_root {root}")
+    if args.add_code_path:
+        meta["code_paths"] = core.add_unique(meta.get("code_paths") or [], args.add_code_path)
+        meta["history"].append({"at": at, "action": "code_paths", "detail": "; ".join(args.add_code_path)})
+        done.append(f"code_paths +{len(args.add_code_path)}")
     if args.add_limitation:
         ledger["limitations"] = core.add_unique(ledger["limitations"], args.add_limitation)
         done.append(f"limitations +{len(args.add_limitation)}")
