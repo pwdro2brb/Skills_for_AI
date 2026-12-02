@@ -41,6 +41,7 @@ Byte 8 is not the speed. It is a checksum (sum of bytes 9..27 mod 256) that chan
 | G9 | yes | No critical assumption is provisional and no assumption is contradicted | — |
 | G10 | yes | The code applies only declared assumptions, each marked where it is used | — |
 | G11 | yes | Domain requirements are met | — |
+| G12 | yes | Each quantity has a single answer | — |
 
 Why this state:
 

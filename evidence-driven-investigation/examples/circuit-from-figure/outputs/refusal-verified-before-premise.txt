@@ -1,0 +1,2 @@
+error: Refusing to write: the change introduces validation errors:
+ERROR F10 F-0001: VERIFIED while its premise A-0001 is PROVISIONAL: confirm the premise first (a result computed from an unconfirmed reading is verified only if the reading is)

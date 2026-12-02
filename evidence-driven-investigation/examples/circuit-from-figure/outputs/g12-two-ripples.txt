@@ -1,0 +1,24 @@
+STATE: PARTIALLY_VERIFIED (mode=investigative)
+DELIVERABLE: NOT_VALIDATED
+  [x] G1 At least one obligation exists
+  [ ] G2 Every critical obligation is CLOSED
+        - O-0001 is OPEN
+  [x] G3 No critical unknown is open
+  [x] G4 No critical contradiction is open
+  [x] G5 Verification is separate from construction for every closed obligation
+  [x] G6 Limitations are recorded
+  [ ] G7 Nothing outside the critical set is pending, waived or out of scope
+        - O-0001 (critical) is OPEN
+  [x] G8 Mode requirements are met
+  [x] G9 No critical assumption is provisional and no assumption is contradicted
+  [x] G10 The code applies only declared assumptions, each marked where it is used
+  [ ] G11 Domain requirements are met
+        - F-0005 reports Vr_pp = 0.85 V as ASSUMED; a numerical answer needs VERIFIED with claim type 'numeric-result-checked' (a second route plus a units or magnitude check)
+  [ ] G12 Each quantity has a single answer
+        - Vr_pp has more than one answer: F-0003=0.42 V (VERIFIED), F-0005=0.85 V (ASSUMED). Resolve it with evidence and REJECT the wrong one; never pick the more conservative value without new evidence
+reasons:
+  - O-0001 is OPEN
+  - F-0005 reports Vr_pp = 0.85 V as ASSUMED; a numerical answer needs VERIFIED with claim type 'numeric-result-checked' (a second route plus a units or magnitude check)
+  - Vr_pp has more than one answer: F-0003=0.42 V (VERIFIED), F-0005=0.85 V (ASSUMED). Resolve it with evidence and REJECT the wrong one; never pick the more conservative value without new evidence
+code scan: 1 file(s) under code root '.'
+  A-0001: formulas.py:15

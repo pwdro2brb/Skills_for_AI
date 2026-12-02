@@ -22,6 +22,7 @@ DELIVERABLE: NOT_VALIDATED (provisional assumptions: A-0001, A-0002)
   [ ] G10 The code applies only declared assumptions, each marked where it is used
         - work/allocate.py:18: matches the pattern of A-0001 without an 'ASSUMPTION A-0001' marker on that line or the 2 lines above
   [x] G11 Domain requirements are met
+  [x] G12 Each quantity has a single answer
 reasons:
   - O-0003 is BLOCKED: needs a real export, which has not been provided (U-0001 is BLOCKED)
   - U-0001 is BLOCKED: no real export has been provided (E-0002); the layout cannot be observed

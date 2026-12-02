@@ -1,0 +1,2 @@
+error: Refusing to write: the change introduces validation errors:
+ERROR F08 F-0003: REJECTED finding requires active contradicting_evidence

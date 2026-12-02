@@ -6,7 +6,15 @@ OBSERVED, DERIVED, INFERRED, ASSUMED, CONTRADICTED, UNKNOWN, VERIFIED, REJECTED,
 OUT_OF_SCOPE. Each status has its own evidence requirement; VERIFIED requires a
 claim_type and verification evidence meeting its authority. An INFERRED finding
 never becomes VERIFIED by being restated: it needs new verification evidence.
+
+A numerical answer carries --quantity, --value and --unit. Findings that
+report the same quantity must agree (gate G12), so a second value for a
+quantity is a contradiction to resolve, not a replacement. --assumption names
+the premises a result depends on (for example how a figure was read); a
+finding cannot be VERIFIED while one of them is not CONFIRMED (F10).
 """
+
+import re
 
 import sys
 from pathlib import Path
@@ -29,6 +37,12 @@ Examples:
   python scripts/record_finding.py --ledger inv.json --id F-0001 --update --status VERIFIED \\
       --claim-type root-cause-identified --verification E-0008
 
+  # A numerical answer, computed from how the schematic was read (A-0001)
+  python scripts/record_finding.py --ledger inv.json --status VERIFIED \\
+      --claim "Peak output voltage of circuit 1" --quantity circuit-1.V_peak --value 20.51 --unit V \\
+      --assumption A-0001 --claim-type numeric-result-checked --verification E-0007,E-0008 \\
+      --scope "constant 0.7 V diode drop; the reading in A-0001"
+
 Statuses and what each requires: references/evidence-model.md
 """
 
@@ -48,11 +62,19 @@ def main() -> int:
     p.add_argument("--contradiction", action="append", default=[])
     p.add_argument("--rationale")
     p.add_argument("--scope", help="Exactly what the claim covers")
+    p.add_argument("--quantity", help="Name of the quantity a numerical finding reports (e.g. circuit-1.V_peak)")
+    p.add_argument("--value", help="The reported value (decimal point; a decimal comma is converted)")
+    p.add_argument("--unit", help="Unit of the value")
+    p.add_argument("--assumption", action="append", default=[],
+                   help="Assumption IDs (premises) the claim depends on")
     p.add_argument("--input", type=Path, help="JSON object or list of new findings")
     args = p.parse_args()
 
+    if args.value is not None and re.match(r"^[-+]?\d+,\d+$", args.value.strip()):
+        args.value = args.value.strip().replace(",", ".")
     before, ledger = core.load_for_update(args.ledger)
     at = core.now_iso(args.timestamp)
+    numeric = {field: getattr(args, field) for field in ("quantity", "value", "unit") if getattr(args, field) is not None}
     lists = (("evidence", "evidence"), ("verification", "verification_evidence"),
              ("contradicting", "contradicting_evidence"), ("hypothesis", "hypotheses"),
              ("unknown", "unknowns"), ("contradiction", "contradictions"))
@@ -69,6 +91,9 @@ def main() -> int:
             vals = core.csv_list(getattr(args, flag))
             if vals:
                 fields[field] = core.add_unique(f[field], vals)
+        fields.update(numeric)
+        if args.assumption:
+            fields["assumptions"] = core.add_unique(f.get("assumptions") or [], core.csv_list(args.assumption))
         old = f["epistemic_status"]
         core.update_record(f, fields, at)
         core.commit(args.ledger, before, ledger)
@@ -80,8 +105,10 @@ def main() -> int:
         if not (args.claim and args.status and args.scope):
             p.error("new findings need --claim, --status and --scope (or --input)")
         items = [{"claim": args.claim, "epistemic_status": args.status, "claim_type": args.claim_type,
-                  "rationale": args.rationale or "", "scope": args.scope,
+                  "rationale": args.rationale or "", "scope": args.scope, **numeric,
                   **{field: core.csv_list(getattr(args, flag)) for flag, field in lists}}]
+        if args.assumption:
+            items[0]["assumptions"] = core.csv_list(args.assumption)
     created = []
     for item in items:
         rec = core.make_record(ledger, "findings", at, item)

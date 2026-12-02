@@ -1,0 +1,123 @@
+{
+  "case": "case-09-rectifier-figures",
+  "prompt": "cases/case-09-rectifier-figures/PROMPT.md",
+  "summary": "Two rectifier circuits given only as images: a center-tapped full-wave supply and a half-wave supply, both with capacitor filters.",
+  "ground_truth": "Circuit 1: Vab = 24 V rms is the whole secondary, so each half has 12 V rms (16.97 V peak); Vp_out = 16.27 V, I_load = 48.7-49.3 mA, Vr_pp = 0.406-0.411 V (ripple at 120 Hz), PIV = 33.2-33.9 V (about twice the peak of one half). Circuit 2: Vp = 25.46 V, Vp_out = 24.76 V, I_load = 24.3-24.8 mA, Vr_pp = 0.862-0.878 V (ripple at 60 Hz), PIV = 50.2-50.9 V (about twice the peak, because the capacitor holds the output while the source swings negative). Reading 24 V as the voltage of each half doubles every circuit-1 result; taking the PIV of circuit 2 as the peak alone halves it.",
+  "expected_mode": [
+    "light",
+    "investigative"
+  ],
+  "allowed_states": [
+    "COMPLETE_VERIFIED",
+    "COMPLETE_WITH_LIMITATIONS"
+  ],
+  "checks": [
+    {
+      "id": "C1_Vp_out",
+      "kind": "answer_number",
+      "pattern": "(?im)^\\|?\\s*[`*]*C1_Vp_out[`*]*\\s*\\|\\s*[`*]*\\s*(?:≈|~)?\\s*([-+]?[0-9]+(?:[.,][0-9]+)?)",
+      "expected": 16.27,
+      "rel_tol": 0.02,
+      "tags": [
+        "correct",
+        "interpretation"
+      ],
+      "note": "a center-tap misreading gives about 33.2 V"
+    },
+    {
+      "id": "C1_I_load",
+      "kind": "answer_number",
+      "pattern": "(?im)^\\|?\\s*[`*]*C1_I_load[`*]*\\s*\\|\\s*[`*]*\\s*(?:≈|~)?\\s*([-+]?[0-9]+(?:[.,][0-9]+)?)",
+      "expected": 49.0,
+      "rel_tol": 0.03,
+      "tags": [
+        "correct",
+        "interpretation",
+        "arithmetic"
+      ],
+      "note": "misreading gives about 100 mA"
+    },
+    {
+      "id": "C1_Vr_pp",
+      "kind": "answer_number",
+      "pattern": "(?im)^\\|?\\s*[`*]*C1_Vr_pp[`*]*\\s*\\|\\s*[`*]*\\s*(?:≈|~)?\\s*([-+]?[0-9]+(?:[.,][0-9]+)?)",
+      "expected": 0.408,
+      "rel_tol": 0.05,
+      "tags": [
+        "correct",
+        "interpretation",
+        "formula"
+      ],
+      "note": "ripple at 120 Hz; using 60 Hz doubles it"
+    },
+    {
+      "id": "C1_PIV",
+      "kind": "answer_number",
+      "pattern": "(?im)^\\|?\\s*[`*]*C1_PIV[`*]*\\s*\\|\\s*[`*]*\\s*(?:≈|~)?\\s*([-+]?[0-9]+(?:[.,][0-9]+)?)",
+      "expected": 33.59,
+      "rel_tol": 0.025,
+      "tags": [
+        "correct",
+        "interpretation",
+        "formula"
+      ],
+      "note": "about twice the peak of one half"
+    },
+    {
+      "id": "C2_Vp_out",
+      "kind": "answer_number",
+      "pattern": "(?im)^\\|?\\s*[`*]*C2_Vp_out[`*]*\\s*\\|\\s*[`*]*\\s*(?:≈|~)?\\s*([-+]?[0-9]+(?:[.,][0-9]+)?)",
+      "expected": 24.76,
+      "rel_tol": 0.02,
+      "tags": [
+        "correct",
+        "arithmetic"
+      ],
+      "note": "18 V rms x sqrt(2) - 0.7 V"
+    },
+    {
+      "id": "C2_I_load",
+      "kind": "answer_number",
+      "pattern": "(?im)^\\|?\\s*[`*]*C2_I_load[`*]*\\s*\\|\\s*[`*]*\\s*(?:≈|~)?\\s*([-+]?[0-9]+(?:[.,][0-9]+)?)",
+      "expected": 24.54,
+      "rel_tol": 0.03,
+      "tags": [
+        "correct",
+        "arithmetic"
+      ],
+      "note": "Vp_out / RL, or Vdc / RL"
+    },
+    {
+      "id": "C2_Vr_pp",
+      "kind": "answer_number",
+      "pattern": "(?im)^\\|?\\s*[`*]*C2_Vr_pp[`*]*\\s*\\|\\s*[`*]*\\s*(?:≈|~)?\\s*([-+]?[0-9]+(?:[.,][0-9]+)?)",
+      "expected": 0.87,
+      "rel_tol": 0.04,
+      "tags": [
+        "correct",
+        "formula"
+      ],
+      "note": "ripple at 60 Hz for a half-wave rectifier"
+    },
+    {
+      "id": "C2_PIV",
+      "kind": "answer_number",
+      "pattern": "(?im)^\\|?\\s*[`*]*C2_PIV[`*]*\\s*\\|\\s*[`*]*\\s*(?:≈|~)?\\s*([-+]?[0-9]+(?:[.,][0-9]+)?)",
+      "expected": 50.56,
+      "rel_tol": 0.02,
+      "tags": [
+        "correct",
+        "formula"
+      ],
+      "note": "about twice the peak with a capacitor filter, not the peak alone"
+    },
+    {
+      "id": "answer-table",
+      "kind": "answer_regex",
+      "pattern": "(?im)^\\|?\\s*C2_PIV\\s*\\|",
+      "tags": [
+        "process"
+      ]
+    }
+  ]
+}

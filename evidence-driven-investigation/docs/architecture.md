@@ -38,7 +38,7 @@ agente ──registra──▶ record_*.py ──▶ investigation.json ◀─�
 | `scripts/ledger_core.py` | Biblioteca compartilhada: leitura/escrita atômica, IDs, validação de schema, regras semânticas, avaliação. |
 | `scripts/*.py` | Um script por operação; cada um é uma camada fina sobre `ledger_core.py`. |
 | `templates/` | Ledger vazio de referência e os dois modelos de relatório. |
-| `examples/` | Cinco investigações reais, geradas pelos scripts a partir de execuções reais. |
+| `examples/` | Seis investigações reais, geradas pelos scripts a partir de execuções reais. |
 | `evals/` | Casos, resultados esperados e grader determinístico. Comparação com/sem Skill fica para depois. |
 | `tests/` | Testes `unittest` dos scripts. |
 | `docs/` | Este documento e a análise das fontes. Não é lido pelo agente. |
@@ -130,9 +130,9 @@ ordem, e para no primeiro que se aplica:
 1. **Ledger inválido** → não avalia, sai com código 2 e lista os erros.
 2. **FAILED** — alguma obrigação crítica com status efetivo `FAILED`.
 3. **BLOCKED** — alguma obrigação crítica ou desconhecido crítico `BLOCKED`.
-4. **COMPLETE_VERIFIED** — todos os gates de fechamento (G1–G6, G9–G11) e de
+4. **COMPLETE_VERIFIED** — todos os gates de fechamento (G1–G6, G9–G12) e de
    completude (G7–G8) passam.
-5. **COMPLETE_WITH_LIMITATIONS** — G1–G6 e G9–G11 passam, G7 ou G8 falha.
+5. **COMPLETE_WITH_LIMITATIONS** — G1–G6 e G9–G12 passam, G7 ou G8 falha.
 6. **MITIGATED_NOT_RESOLVED** — uma obrigação `kind: mitigation` fechada e uma
    `kind: root-cause` aberta.
 7. **PARTIALLY_VERIFIED** — pelo menos uma obrigação fechada ou uma conclusão
@@ -153,7 +153,8 @@ Gates:
 | G8 | Requisitos do modo (seção 6). |
 | G9 | Nenhuma premissa crítica `PROVISIONAL`; nenhuma premissa contradita sem estar `REJECTED`; nenhuma premissa provisória cujo desconhecido já foi resolvido. |
 | G10 | O código concorda com o ledger: cada local declarado de premissa provisória tem o marcador `ASSUMPTION A-…`, cada ocorrência do `code_pattern` está marcada, não há marcador de premissa inexistente ou rejeitada. |
-| G11 | Requisitos de domínio: em `finance`, uma obrigação crítica `amounts-conserved`. |
+| G11 | Requisitos de domínio: em `finance`, uma obrigação crítica `amounts-conserved`; em `engineering` e `mathematics`, toda conclusão numérica VERIFIED como `numeric-result-checked`; em `engineering`, figura lida também relida de forma independente. |
+| G12 | Uma resposta por grandeza: conclusões com a mesma `quantity` concordam (mesma unidade, diferença de até 0,5%). |
 
 O resultado traz ainda o rótulo da entrega (`deliverable`): `FINAL` para
 COMPLETE_VERIFIED, `FINAL_WITH_LIMITATIONS` para COMPLETE_WITH_LIMITATIONS e
@@ -198,6 +199,7 @@ Cada reabertura entra no `history` do registro com o motivo.
 | **Rigidez da matriz de autoridade.** | Extensões por adaptador e por investigação, com justificativa. | Extensões mal justificadas enfraquecem a garantia; aparecem no relatório. |
 | **Agentes sem execução de código.** | As instruções funcionam sozinhas; schemas e templates permitem preencher o ledger à mão. | Sem scripts, o estado final volta a ser declarado pelo modelo. |
 | **Falsa sensação de rigor.** | Seção "What this project does not claim"; estado final mais fraco que `COMPLETE_VERIFIED` é o caso comum e é apresentado como tal. | — |
+| **Mais rigor, menos precisão** (observado em teste real, versão 1.1.0): os modos profundos leram mal uma figura e dobraram os resultados; um trocou valor calculado por "conservador". | F10 (premissa confirmada antes do resultado), G12 (uma resposta por grandeza), regra de segunda rota em engenharia; regras 13 e 14 do `SKILL.md`. | Os gates exigem uma segunda leitura e uma segunda rota, não garantem que sejam boas. Em problemas procedurais, o modo leve continua sendo o indicado. |
 | **Relatório rigoroso, código que não segue** (observado em teste real, versão 1.0.1): o desconhecido declarado vira constante no código. | Premissas `A-` com marcadores; G10 varre o código; rótulo `NOT_VALIDATED`; regra 11 e 12 do `SKILL.md`. | A varredura só vê o que o ledger declara; uma constante não registrada passa. Padrões, `--code-path` amplo e o crítico independente reduzem a lacuna. |
 
 ### Por que a varredura do código acontece na avaliação, e não ao registrar

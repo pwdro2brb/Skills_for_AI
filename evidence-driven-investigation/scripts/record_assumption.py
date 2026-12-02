@@ -90,6 +90,7 @@ def main() -> int:
             vals = core.csv_list(getattr(args, flag))
             if vals:
                 fields[field] = core.add_unique(a[field], vals)
+        old_status = a["status"]
         if args.location or args.remove_location:
             missing = [loc for loc in args.remove_location if loc not in a["locations"]]
             if missing:
@@ -97,8 +98,13 @@ def main() -> int:
             kept = [loc for loc in a["locations"] if loc not in args.remove_location]
             fields["locations"] = core.add_unique(kept, args.location)
         core.update_record(a, fields, at)
+        reopened = []
+        if old_status == "CONFIRMED" and a["status"] != "CONFIRMED":
+            reopened = core.reopen_findings_on_premise(ledger, a["id"], at, f"premise {a['id']} is now {a['status']}")
         core.commit(args.ledger, before, ledger)
         print(f"updated {a['id']} ({a['status']})")
+        for line in reopened:
+            print(line)
         return 0
 
     items = core.read_input(args.input)

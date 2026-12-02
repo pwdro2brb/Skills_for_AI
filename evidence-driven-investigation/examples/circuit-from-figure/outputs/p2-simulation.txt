@@ -1,0 +1,4 @@
+V_peak_out = 20.513 V
+I_load (average) = 92.36 mA
+Vr_pp = 0.3935 V
+PIV (max reverse voltage) = 41.73 V

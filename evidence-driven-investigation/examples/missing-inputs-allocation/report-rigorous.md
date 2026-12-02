@@ -48,6 +48,7 @@ A working prototype, NOT VALIDATED. On a synthetic fixture the rules are impleme
 | G9 | **no** | No critical assumption is provisional and no assumption is contradicted | A-0001 (critical) is PROVISIONAL: the work applies 'column E' for 'The shipment amount is in column E of the export', which no evidence has confirmed |
 | G10 | yes | The code applies only declared assumptions, each marked where it is used | — |
 | G11 | yes | Domain requirements are met | — |
+| G12 | yes | Each quantity has a single answer | — |
 
 Why this state:
 

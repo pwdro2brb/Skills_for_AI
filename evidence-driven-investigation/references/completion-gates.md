@@ -8,7 +8,7 @@ and domain requirements · 5. Obligations · 6. The deliverable label ·
 
 | State | Meaning |
 | --- | --- |
-| COMPLETE_VERIFIED | Every obligation closed by separate verification of the required authority; no critical or high item open; no high or critical assumption provisional; the code agrees with the ledger; mode and domain requirements met; limitations recorded. |
+| COMPLETE_VERIFIED | Every obligation closed by separate verification of the required authority; no critical or high item open; no high or critical assumption provisional; the code agrees with the ledger; one answer per quantity; mode and domain requirements met; limitations recorded. |
 | COMPLETE_WITH_LIMITATIONS | Every critical obligation closed and verified and no critical assumption provisional, but something non-critical is open, waived or out of scope, or a mode requirement is unmet. |
 | PARTIALLY_VERIFIED | Some obligation closed or some finding VERIFIED, but a closure gate fails. |
 | MITIGATED_NOT_RESOLVED | A `mitigation` obligation is closed while a `root-cause` obligation is not. |
@@ -36,6 +36,7 @@ computed state.
 | G9 | No critical assumption is PROVISIONAL; no assumption has active contradicting evidence without being REJECTED; no PROVISIONAL assumption stands in for an unknown that is already RESOLVED. |
 | G10 | The code agrees with the ledger: every PROVISIONAL assumption's location carries its `ASSUMPTION <id>` marker, every match of its `code_pattern` is marked, no marker names an unrecorded or REJECTED assumption, no REJECTED pattern remains, every location of a PROVISIONAL assumption and every code path exists (`assumption-register.md`). Passes trivially when no location or code path is declared. |
 | G11 | The domain requirements below are met. |
+| G12 | Findings that report the same `quantity` (and are not REJECTED or OUT_OF_SCOPE) agree: same unit, values within 0.5% of each other. |
 
 G7 also fails while a high assumption is PROVISIONAL (the same thresholds as
 for unknowns).
@@ -47,8 +48,8 @@ Then the first matching rule wins:
 
 1. FAILED: some critical obligation is FAILED.
 2. BLOCKED: some critical obligation or critical unknown is BLOCKED.
-3. COMPLETE_VERIFIED: G1 to G11 all pass.
-4. COMPLETE_WITH_LIMITATIONS: G1 to G6 and G9 to G11 pass.
+3. COMPLETE_VERIFIED: G1 to G12 all pass.
+4. COMPLETE_WITH_LIMITATIONS: G1 to G6 and G9 to G12 pass.
 5. MITIGATED_NOT_RESOLVED: a mitigation obligation is closed and a root-cause obligation is not.
 6. PARTIALLY_VERIFIED: some obligation is closed or some finding is VERIFIED.
 7. INCONCLUSIVE: otherwise.
@@ -72,6 +73,8 @@ that declares locations or code paths fails G10 with "code not scanned".
 | Domain (G11) | Requirement |
 | --- | --- |
 | finance | A critical obligation whose `required_authority` is `amounts-conserved`: the parts add up to the original amounts, overall and per key, within a stated tolerance. G2 then requires it closed by a `reconciliation-check` before any COMPLETE_* state. |
+| engineering, mathematics | Every finding with a `quantity` (not REJECTED or OUT_OF_SCOPE) is VERIFIED with claim type `numeric-result-checked`: a second route plus a units or magnitude check. |
+| engineering | If any active evidence has authority `figure-reading`, some active evidence has authority `independent-reading`. |
 
 ## 5. Obligations
 
@@ -147,6 +150,8 @@ unless `validate_ledger.py --strict`.
 | O08 | Same evidence used for construction and verification |
 | F01-F08 | Finding status without the evidence it requires |
 | F09 | VERIFIED finding whose verification evidence is construction evidence |
+| F10 | VERIFIED finding that depends on an assumption (premise) that is not CONFIRMED |
+| F11 | `quantity` without `value`, `value` without `quantity`, or `unit` without `quantity` |
 | A01 | CONFIRMED assumption without active resolution evidence of the required authority, or without a rationale |
 | A02 | Assumption settled only by the evidence the choice rested on |
 | A03 | REJECTED assumption without resolution evidence or rationale |

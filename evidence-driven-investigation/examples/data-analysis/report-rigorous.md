@@ -46,6 +46,7 @@ The association is real but explained by device: desktop users both prefer dark 
 | G9 | yes | No critical assumption is provisional and no assumption is contradicted | — |
 | G10 | yes | The code applies only declared assumptions, each marked where it is used | — |
 | G11 | yes | Domain requirements are met | — |
+| G12 | yes | Each quantity has a single answer | — |
 
 Why this state:
 

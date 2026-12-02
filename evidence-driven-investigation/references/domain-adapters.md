@@ -1,7 +1,8 @@
 # Domain adapters
 
 Contents: A. Software engineering · B. Reverse engineering · C. Mathematics ·
-D. Data analysis · E. Finance and spreadsheet automation · F. Writing a new adapter
+D. Data analysis · E. Finance and spreadsheet automation · F. Engineering calculations
+and figures · G. Writing a new adapter
 
 Each adapter says which tools give which authority, which claim types to use,
 and the traps typical of the domain. Claim types and authorities are in
@@ -178,7 +179,80 @@ Risky actions: automating the desktop spreadsheet application against real
 files, writing into shared folders, sending results. Run them only with
 authorization and on copies.
 
-## F. Writing a new adapter
+## F. Engineering calculations and figures
+
+Circuit analysis, physics and engineering exercises, sizing calculations,
+anything computed from a schematic, a drawing, a plot or a scanned table.
+Initialize with `--domain engineering` (or `mathematics` for pure numerical
+work). Gate G11 then requires every finding that reports a quantity to be
+VERIFIED as `numeric-result-checked`, and, when a figure was read, an
+independent second reading. Gate G12 rejects two answers for one quantity.
+
+Most errors here are not arithmetic. They are a misread premise (which
+winding a voltage spans, which node is the reference, RMS taken for peak), a
+formula used outside its case, or a correct number replaced by a "safer" one.
+The arithmetic that follows a wrong premise is consistent, so checking the
+arithmetic alone finds nothing.
+
+| Tool or step | Authority | Typical claim type |
+| --- | --- | --- |
+| Writing down how the figure is read (topology, labels, spans, reference) | `figure-reading` | part of `diagram-reading-confirmed` |
+| Re-reading the figure without the first reading, element by element, and comparing | `independent-reading` | `diagram-reading-confirmed` |
+| Computing the result with the formula or program that produces it | `direct-calculation` | none: construction only |
+| Recomputing a result by another formula, route or tool | `independent-calculation` | part of `numeric-result-checked` |
+| Simulating the circuit or system (SPICE, a time-step model) | `circuit-simulation` | part of `numeric-result-checked` |
+| Carrying units through every step | `dimensional-analysis` | part of `numeric-result-checked` |
+| Comparing with a physical bound, a limiting case or a rough estimate | `magnitude-check` | part of `numeric-result-checked` |
+
+Order of work:
+
+1. **Read before computing.** Write the reading as text: every component and
+   node, what each label refers to (the whole winding or half of it, line or
+   phase, peak, RMS or peak-to-peak), the frequency, the reference node. Record
+   it as `figure-reading` evidence. Where the figure allows two readings,
+   record the reading you use as an assumption with
+   `--required-authority diagram-reading-confirmed`.
+2. **Re-read independently.** Go through the figure again element by element
+   against the written reading, or have another agent read it without seeing
+   the first reading. Record it as `independent-reading`; a difference is a
+   contradiction. Confirm the assumption only then.
+3. **Compute**, stating each approximation once and keeping it (ideal diode or
+   constant 0.7 V drop, ripple approximation, small-signal or not). Results
+   that depend on the reading cite it: `record_finding.py --assumption A-0001`.
+   They cannot be VERIFIED before the reading is confirmed (F10).
+4. **Check each material number by a second route**: another formula, an
+   energy or charge balance, a simulation, substitution back into the circuit
+   equations. Add a units check or a magnitude check.
+5. **Report one value per quantity**, in the unit asked, with the
+   approximation used.
+
+Magnitude checks that catch common errors:
+
+- An output peak cannot exceed the peak of the source that feeds it, minus the
+  drops in the conducting path.
+- A capacitor-input filter that works has a ripple of a few percent of the
+  peak; a ripple near the peak means the formula or the capacitance is wrong.
+- Halving or doubling an input (a winding, a frequency) should halve or double
+  what is proportional to it; if a result did not move, the input was not used.
+- Powers and currents must stay within the ratings stated in the exercise.
+
+Traps in rectifier and supply exercises:
+
+| Situation | Correct reading | Common error |
+| --- | --- | --- |
+| Center-tapped secondary labelled with one voltage | The label is end to end unless the figure says otherwise; each half has half of it | Using the full voltage for each half (doubles every later result) |
+| Full-wave rectifier ripple | Ripple frequency is twice the mains frequency | Using the mains frequency (doubles the ripple or the capacitance) |
+| PIV, half-wave with capacitor filter | About twice the secondary peak: the capacitor holds the peak while the source swings negative | Using the secondary peak alone |
+| PIV, center-tapped full wave | About twice the peak of one half | Using the peak of one half |
+| PIV, bridge | About the secondary peak | Doubling it |
+| Zener regulator | Check that the Zener is in breakdown before using Vz, at the worst case of load and source | Assuming regulation at every load |
+
+Typical forgotten hypotheses: the figure uses a different convention than the
+textbook one; a value in a table belongs to a different row or condition; the
+statement and the figure disagree (record a contradiction, do not choose one
+silently).
+
+## G. Writing a new adapter
 
 An adapter is a section like the ones above, plus authority extensions when
 needed. For each domain answer:

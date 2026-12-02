@@ -173,4 +173,7 @@ production cause is inferred, not observed, and the packaged build was not teste
   VALIDATED or refuse to write it.
 - Writing a large "complete" program against inputs nobody has seen. Write a
   configuration point, fixtures and tests instead.
+- Computing from a figure before writing down how it was read.
+- Replacing a computed value with a "conservative" one without new evidence.
+- Taking a NOT_VALIDATED label as a substitute for looking for the error.
 - Building a ledger for a one-line rename (use light mode).

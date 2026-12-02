@@ -39,7 +39,7 @@ def main() -> int:
     p.add_argument("--scope-out", action="append", default=[], help="Repeatable: what is explicitly excluded")
     p.add_argument("--domain", action="append", default=[],
                    choices=["software", "reverse-engineering", "mathematics", "data-analysis", "finance",
-                            "research", "other"])
+                            "engineering", "research", "other"])
     p.add_argument("--criterion", action="append", default=[], help="Repeatable: completion criterion (turn each into an obligation)")
     p.add_argument("--limitation", action="append", default=[], help="Repeatable: known limitation")
     p.add_argument("--code-root", type=Path,

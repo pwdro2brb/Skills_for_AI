@@ -51,12 +51,15 @@ claim type or a single authority tag.
 | Data matches a schema | `data-schema-valid` | `schema-validation` |
 | Amounts are conserved | `amounts-conserved` | `reconciliation-check` |
 | Spreadsheet formulas produce these values | `spreadsheet-values-computed` | `spreadsheet-recalculation` |
+| A figure was read correctly | `diagram-reading-confirmed` | `figure-reading` AND `independent-reading` |
+| A numerical result is right | `numeric-result-checked` | (`independent-calculation`, `symbolic-computation` or `circuit-simulation`) AND (`dimensional-analysis` or `magnitude-check`) |
 | The user reported X | `user-reported` | `user-report` |
 
 Note what is absent on purpose: no claim type accepts `observational-data`
 for causation, `numerical-test` for a theorem, `static-analysis` for execution,
 `unit-test` for the packaged artifact, `emulation` for real hardware,
-formulas written by a library for computed spreadsheet values, or
+formulas written by a library for computed spreadsheet values, a single
+reading of a figure for its interpretation, or
 `user-report` for anything but the report itself.
 
 ## Three separate checks

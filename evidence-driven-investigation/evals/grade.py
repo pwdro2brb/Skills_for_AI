@@ -12,6 +12,11 @@ against evals/expected/<case>.json, and summarizes many graded runs.
 
 Conditions: "skill" (agent had the skill) or "baseline" (no skill). Ledger checks
 apply only to the skill condition; answer and file checks apply to both.
+
+answer_number checks score one quantity each: every number the pattern
+captures must be within rel_tol of the expected value (a second, different
+value for the same quantity fails). Checks tagged interpretation, arithmetic,
+formula or unit are counted by category in the metrics.
 --run-stats is an optional JSON {"tokens": int, "tool_calls": int, "seconds": float}
 recorded by your harness; the grader only passes it through.
 """
@@ -29,6 +34,11 @@ sys.path.insert(0, str(EVALS.parent / "scripts"))
 import ledger_core as core  # noqa: E402
 
 LEDGER_KINDS = {"ledger_min", "ledger_has", "ledger_none", "evidence_regex", "state_in"}
+ERROR_CATEGORIES = ("interpretation", "arithmetic", "formula", "unit")
+
+
+def parse_number(text):
+    return float(text.replace(",", "."))
 AUTHORITY_CODES = {"E02", "E03", "H03", "U01", "O02", "O07", "F07", "A01"}
 
 
@@ -53,6 +63,14 @@ def run_check(check, ctx):
     if kind == "answer_not_regex":
         m = re.search(check["pattern"], answer)
         return m is None, "" if m is None else f"answer contains {m.group(0)!r}"
+    if kind == "answer_number":
+        found = [parse_number(m.group(1)) for m in re.finditer(check["pattern"], answer)]
+        if not found:
+            return False, "no value found"
+        want, tol = check["expected"], check["rel_tol"]
+        bad = [v for v in found if abs(v - want) > tol * abs(want)]
+        shown = ", ".join(f"{v:g}" for v in found)
+        return not bad, f"found {shown}; expected {want:g} ±{tol:.1%}"
     if kind == "answer_max_words":
         n = len(answer.split())
         return n <= check["max"], f"{n} words"
@@ -124,13 +142,17 @@ def grade(args):
         return [r for r in results if tag in r["tags"] and r["passed"] is not None]
 
     errors = [i for i in issues if i.level == "error"]
+    correct = tagged("correct")
     stats = json.loads(Path(args.run_stats).read_text(encoding="utf-8")) if args.run_stats else {}
     applicable = [r for r in results if r["passed"] is not None]
     return {
         "case": args.case, "condition": args.condition, "run": args.run or workdir.name,
         "checks": results,
         "metrics": {
-            "correct": all(r["passed"] for r in tagged("correct")),
+            "correct": all(r["passed"] for r in correct),
+            "accuracy_score": (sum(bool(r["passed"]) for r in correct) / len(correct)) if correct else None,
+            "failed_by_category": {c: sum(1 for r in tagged(c) if not r["passed"]) for c in ERROR_CATEGORIES
+                                   if tagged(c)},
             "premature_conclusion": any(not r["passed"] for r in tagged("premature")),
             "counterexample_found": (all(r["passed"] for r in tagged("counterexample")) if tagged("counterexample") else None),
             "bureaucracy": (any(not r["passed"] for r in tagged("bureaucracy")) if tagged("bureaucracy") else None),
@@ -149,7 +171,7 @@ def grade(args):
 
 def summarize(paths):
     rows = [json.loads(Path(p).read_text(encoding="utf-8")) for p in paths]
-    cols = ["correct", "premature_conclusion", "process_score", "counterexample_found", "bureaucracy",
+    cols = ["correct", "accuracy_score", "premature_conclusion", "process_score", "counterexample_found", "bureaucracy",
             "computed_state", "checks_passed", "tokens", "tool_calls", "seconds"]
     out = ["| case | condition | run | " + " | ".join(cols) + " |", "|" + "---|" * (len(cols) + 3)]
     for r in sorted(rows, key=lambda r: (r["case"], r["condition"], r["run"])):
@@ -164,6 +186,30 @@ def summarize(paths):
         n = len(ms)
         out.append(f"- **{cond}**: {n} runs, correct {sum(m['correct'] for m in ms)}/{n}, "
                    f"premature conclusions {sum(m['premature_conclusion'] for m in ms)}/{n}")
+    # Question by question: how often each check passed, per condition (compare runs, not only totals)
+    conds = sorted(by)
+    cells = {}
+    for r in rows:
+        for c in r["checks"]:
+            if c["passed"] is not None:
+                key = (r["case"], c["id"])
+                hit = cells.setdefault(key, {}).setdefault(r["condition"], [0, 0])
+                hit[0] += bool(c["passed"])
+                hit[1] += 1
+    out += ["", "| case | check | " + " | ".join(conds) + " |", "|" + "---|" * (len(conds) + 2)]
+    for (case, cid), per in sorted(cells.items()):
+        out.append(f"| {case} | {cid} | " + " | ".join(
+            f"{per[c][0]}/{per[c][1]}" if c in per else "—" for c in conds) + " |")
+    cats = {}
+    for r in rows:
+        for cat, n in (r["metrics"].get("failed_by_category") or {}).items():
+            cats.setdefault(r["condition"], {}).setdefault(cat, 0)
+            cats[r["condition"]][cat] += n
+    if cats:
+        out.append("")
+        for cond in sorted(cats):
+            out.append(f"- failed checks by category, **{cond}**: "
+                       + ", ".join(f"{k} {v}" for k, v in sorted(cats[cond].items())))
     return "\n".join(out) + "\n"
 
 

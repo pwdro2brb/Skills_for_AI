@@ -106,6 +106,29 @@
       "type": "string",
       "minLength": 1
     },
+    "quantity": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Name of the quantity this finding reports (for example circuit-1.V_peak). Findings that report the same quantity must agree (gate G12)."
+    },
+    "value": {
+      "type": "string",
+      "pattern": "^[-+]?[0-9]+(\\.[0-9]+)?([eE][-+]?[0-9]+)?$",
+      "description": "The reported value, decimal point only, as it appears in the answer."
+    },
+    "unit": {
+      "type": "string",
+      "description": "Unit of the value; empty for a dimensionless number."
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^A-[0-9]{4,}$"
+      },
+      "uniqueItems": true,
+      "description": "Assumptions (premises) the claim depends on. A VERIFIED finding may depend only on CONFIRMED assumptions."
+    },
     "created_at": {
       "type": "string",
       "format": "date-time"

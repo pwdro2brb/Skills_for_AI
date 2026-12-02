@@ -1,0 +1,8 @@
+PASS units: Vr = I / (f C) -> A / (1/s * F) = A*s/F = C/F = V
+PASS output peak 20.513 V is below the peak of one half, 21.21 V
+PASS the difference is about one diode drop (at most 1 V)
+PASS ripple 0.4238 V is 2.1% of the peak (a working filter: below 10%)
+PASS load current 93.24 mA times RL is within 5% of the peak
+PASS PIV 41.73 V is about twice the peak of one half (42.43 V)
+PASS PIV is far below 84.85 V, the value if each half had 30 V rms
+7/7 checks pass

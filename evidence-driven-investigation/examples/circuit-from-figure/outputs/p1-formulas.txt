@@ -1,0 +1,5 @@
+each half: 15.00 V rms, peak 21.213 V
+V_peak_out = 20.513 V
+I_load = 93.24 mA
+Vr_pp = 0.4238 V (ripple at 100 Hz)
+PIV = 41.73 V

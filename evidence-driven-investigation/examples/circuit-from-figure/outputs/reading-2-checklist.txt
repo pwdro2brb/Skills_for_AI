@@ -1,0 +1,8 @@
+Second reading of schematic.svg, element by element, without reading-1.txt
+[x] Terminals of the secondary: a (top end), c (connection in the middle of the winding), b (bottom end).
+[x] Voltage labels on the secondary: one, "Vab = 30 V rms". Its subscript names a and b.
+[x] Labels naming a-c or c-b: none.
+[x] Therefore Vab spans the whole winding: Vac = Vcb = 15 V rms, 21.21 V peak per half.
+[x] Rectifier: D1 conducts on the half cycle where a is positive, D2 where b is positive: full wave, ripple at 2 x 50 Hz.
+[x] C and RL between the output rail and c; c is the ground.
+Agrees with reading-1.txt and settles its open point: 15 V rms per half.
