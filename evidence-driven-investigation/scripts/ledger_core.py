@@ -505,7 +505,8 @@ def defaults(collection: str, at: str) -> Dict[str, Any]:
     raise LedgerError(f"unknown collection {collection}")
 
 
-OPTIONAL_FIELDS = {"evidence": {"environment", "output_capture"}}
+OPTIONAL_FIELDS = {"evidence": {"environment", "output_capture"},
+                   "findings": {"quantity", "value", "unit", "assumptions"}}
 
 
 def make_record(ledger: Dict[str, Any], collection: str, at: str, fields: Dict[str, Any]) -> Dict[str, Any]:
@@ -530,12 +531,14 @@ def make_record(ledger: Dict[str, Any], collection: str, at: str, fields: Dict[s
 def update_record(rec: Dict[str, Any], fields: Dict[str, Any], at: str, detail: str = "") -> List[str]:
     """Apply field changes to an existing record; returns the names of fields that changed."""
     changed = []
+    m = ID_RE.match(str(rec.get("id", "")))
+    optional = OPTIONAL_FIELDS.get(COLLECTION_BY_PREFIX[m.group(1)], set()) if m else set()
     for key, value in fields.items():
         if key in ("id", "record_digest", "history", "created_at", "updated_at"):
             raise LedgerError(f"field '{key}' is managed by the scripts and cannot be set")
-        if key not in rec:
+        if key not in rec and key not in optional:
             raise LedgerError(f"unknown field '{key}' for {rec['id']}")
-        if rec[key] != value:
+        if rec.get(key) != value:
             rec[key] = value
             changed.append(key)
     if not changed:
@@ -634,6 +637,7 @@ def iter_refs(collection: str, rec: Dict[str, Any]) -> Iterator[Tuple[str, str, 
         yield from lst("hypotheses", "H")
         yield from lst("unknowns", "U")
         yield from lst("contradictions", "C")
+        yield from lst("assumptions", "A")
     elif collection == "assumptions":
         for f in ("evidence", "contradicting_evidence", "resolution_evidence"):
             yield from lst(f, "E")
@@ -1016,6 +1020,16 @@ def validate(ledger: Dict[str, Any], validator: Optional[SchemaValidator] = None
                     err("F07", rid, f"VERIFIED without sufficient verification_evidence: {why}")
         if st == "REJECTED" and not active(f.get("contradicting_evidence") or []):
             err("F08", rid, "REJECTED finding requires active contradicting_evidence")
+        if st == "VERIFIED":
+            for aid in f.get("assumptions") or []:
+                a = idx.get(aid)
+                if a and a[1].get("status") != "CONFIRMED":
+                    err("F10", rid, f"VERIFIED while its premise {aid} is {a[1].get('status')}: confirm the premise "
+                        "first (a result computed from an unconfirmed reading is verified only if the reading is)")
+        if bool(f.get("quantity")) != bool(f.get("value")):
+            err("F11", rid, "quantity and value go together: name the quantity and give the value reported for it")
+        if f.get("unit") and not f.get("quantity"):
+            err("F11", rid, "unit given without a quantity")
 
     # Assumptions: values the work adopts without confirmation
     for a in ledger.get("assumptions", []):
@@ -1238,15 +1252,21 @@ GATE_TEXT = {
     "G9": "No critical assumption is provisional and no assumption is contradicted",
     "G10": "The code applies only declared assumptions, each marked where it is used",
     "G11": "Domain requirements are met",
+    "G12": "Each quantity has a single answer",
 }
-GATE_ORDER = ["G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11"]
-CORE_GATES = ("G1", "G2", "G3", "G4", "G5", "G6", "G9", "G10", "G11")  # needed for any COMPLETE_* state
+GATE_ORDER = ["G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11", "G12"]
+CORE_GATES = ("G1", "G2", "G3", "G4", "G5", "G6", "G9", "G10", "G11", "G12")  # needed for any COMPLETE_* state
 
 # Domain requirements (G11): domain -> (claim type, what it means)
 DOMAIN_OBLIGATIONS = {
     "finance": ("amounts-conserved", "the parts add up to the original amounts, overall and per key, "
                 "within a stated tolerance"),
 }
+# Domains whose numerical answers must each be checked by a second route (G11)
+NUMERIC_DOMAINS = {"engineering", "mathematics"}
+NUMERIC_CLAIM_TYPE = "numeric-result-checked"
+QUANTITY_REL_TOL = 0.005   # two values of one quantity further apart than 0.5% are two answers (G12)
+LIVE_FINDING = lambda f: f["epistemic_status"] not in ("REJECTED", "OUT_OF_SCOPE")  # noqa: E731
 
 
 def evaluate(ledger: Dict[str, Any], _issues: Optional[List[Issue]] = None,
@@ -1361,13 +1381,43 @@ def evaluate(ledger: Dict[str, Any], _issues: Optional[List[Issue]] = None,
     gate("G10", list(scan["problems"]))
 
     g11: List[str] = []
-    for domain in ledger["investigation"].get("domains") or []:
+    domains = ledger["investigation"].get("domains") or []
+    for domain in domains:
         if domain in DOMAIN_OBLIGATIONS:
             claim_type, meaning = DOMAIN_OBLIGATIONS[domain]
             if not any(o["severity"] == "critical" and o["required_authority"] == claim_type for o in obligations):
                 g11.append(f"domain '{domain}' needs a critical obligation with required authority "
                            f"'{claim_type}' ({meaning})")
+    if NUMERIC_DOMAINS & set(domains):
+        for f in findings:
+            if f.get("quantity") and LIVE_FINDING(f) and not (
+                    f["epistemic_status"] == "VERIFIED" and f.get("claim_type") == NUMERIC_CLAIM_TYPE):
+                g11.append(f"{f['id']} reports {f['quantity']} = {f['value']} {f.get('unit', '')}".rstrip()
+                           + f" as {f['epistemic_status']}; a numerical answer needs VERIFIED with claim type "
+                           f"'{NUMERIC_CLAIM_TYPE}' (a second route plus a units or magnitude check)")
+    if "engineering" in domains:
+        active_auth = {e["authority"] for e in ev.values() if e["status"] == "ACTIVE"}
+        if "figure-reading" in active_auth and "independent-reading" not in active_auth:
+            g11.append("a figure was read (figure-reading evidence) but never re-read independently "
+                       "(independent-reading): check the premise before trusting what is computed from it")
     gate("G11", g11)
+
+    g12: List[str] = []
+    by_quantity: Dict[str, List[Dict[str, Any]]] = {}
+    for f in findings:
+        if f.get("quantity") and LIVE_FINDING(f):
+            by_quantity.setdefault(f["quantity"], []).append(f)
+    for quantity, group in sorted(by_quantity.items()):
+        units = sorted({(f.get("unit") or "").strip() for f in group})
+        values = [float(f["value"]) for f in group]
+        spread = max(values) - min(values)
+        scale = max(abs(v) for v in values)
+        if len(units) > 1 or (spread > 0 and spread > QUANTITY_REL_TOL * scale):
+            listed = ", ".join(f"{f['id']}={f['value']} {f.get('unit', '')}".rstrip() + f" ({f['epistemic_status']})"
+                               for f in group)
+            g12.append(f"{quantity} has more than one answer: {listed}. Resolve it with evidence and REJECT the "
+                       "wrong one; never pick the more conservative value without new evidence")
+    gate("G12", g12)
 
     def ok(*ids: str) -> bool:
         return all(gates[g][0] for g in ids)
@@ -1401,7 +1451,7 @@ def evaluate(ledger: Dict[str, Any], _issues: Optional[List[Issue]] = None,
     else:
         state = "INCONCLUSIVE"
         reasons = ["no obligation is closed and no finding is VERIFIED"] + [
-            msg for g in ("G1", "G2", "G3", "G4", "G9", "G10", "G11") for msg in gates[g][1]]
+            msg for g in ("G1", "G2", "G3", "G4", "G9", "G10", "G11", "G12") for msg in gates[g][1]]
 
     counts = {name: len(ledger.get(name, [])) for name in COLLECTIONS}
     counts["evidence_active"] = sum(1 for e in ev.values() if e["status"] == "ACTIVE")
@@ -1429,6 +1479,22 @@ def evaluate(ledger: Dict[str, Any], _issues: Optional[List[Issue]] = None,
 # ---------------------------------------------------------------------------
 # Invalidation
 # ---------------------------------------------------------------------------
+
+
+def reopen_findings_on_premise(ledger: Dict[str, Any], aid: str, at: str, note: str) -> List[str]:
+    """VERIFIED findings that depend on an assumption that is no longer CONFIRMED become UNKNOWN."""
+    changes = []
+    for f in ledger.get("findings", []):
+        if f["epistemic_status"] == "VERIFIED" and aid in (f.get("assumptions") or []):
+            u = make_record(ledger, "unknowns", at, {
+                "question": f"Does this still hold now that its premise {aid} is not confirmed? {f['claim']}",
+                "severity": "high", "required_authority": f.get("claim_type"), "domain": "reopened-finding",
+            })
+            f["epistemic_status"] = "UNKNOWN"
+            f["unknowns"] = sorted(set(f.get("unknowns", [])) | {u["id"]})
+            touch(f, at, "reopened", note)
+            changes.append(f"{f['id']}: VERIFIED -> UNKNOWN (premise {aid}; tracked by new {u['id']})")
+    return changes
 
 
 def invalidate_evidence(ledger: Dict[str, Any], eid: str, reason: str, at: str) -> List[str]:
@@ -1481,6 +1547,7 @@ def invalidate_evidence(ledger: Dict[str, Any], eid: str, reason: str, at: str) 
             changes.append(f"{a['id']}: {a['status']} -> PROVISIONAL")
             a["status"] = "PROVISIONAL"
             touch(a, at, "reopened", note)
+            changes += reopen_findings_on_premise(ledger, a["id"], at, note)
     for h in ledger.get("hypotheses", []):
         relied = (h["status"] == "VERIFIED" and eid in h.get("verification_evidence", [])) or (
             h["status"] in ("REJECTED", "CONTRADICTED") and eid in h.get("contradicting_evidence", [])) or (

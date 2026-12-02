@@ -127,7 +127,15 @@ def render(ledger, fmt, result, errors) -> str:
     else:
         claim_check = ""
 
-    findings_rows = [(f["id"], f["epistemic_status"], f["claim"], f["scope"],
+    def claim_text(f):
+        text = f["claim"]
+        if f.get("quantity"):
+            text += f" ({f['quantity']} = {f['value']}" + (f" {f['unit']}" if f.get("unit") else "") + ")"
+        if f.get("assumptions"):
+            text += f" [premises: {', '.join(f['assumptions'])}]"
+        return text
+
+    findings_rows = [(f["id"], f["epistemic_status"], claim_text(f), f["scope"],
                       list(dict.fromkeys(f["evidence"] + f["verification_evidence"]))
                       + [f"against {x}" for x in f["contradicting_evidence"]], f.get("claim_type"))
                      for f in sorted(ledger["findings"], key=lambda f: (FINDING_ORDER.index(f["epistemic_status"]), f["id"]))]

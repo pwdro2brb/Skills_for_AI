@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="390" viewBox="0 0 900 390">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="18" y="30" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" text-anchor="start" font-weight="bold" fill="#111">Supply under analysis</text>
+<circle cx="70" cy="195.0" r="26" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M56,195.0 q7,-14 14,0 q7,14 14,0" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M70,169.0 L70,115 L170,115" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M70,221.0 L70,275 L170,275" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M170,115 a10,10 0 0 1 0,20 a10,10 0 0 1 0,20 a10,10 0 0 1 0,20 a10,10 0 0 1 0,20 a10,10 0 0 1 0,20 a10,10 0 0 1 0,20 a10,10 0 0 1 0,20 a10,10 0 0 1 0,20" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M196,84 L196,296" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M203,84 L203,296" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="18" y="319" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="normal" fill="#111">120 V rms, 50 Hz</text>
+<path d="M232,90 a10,10 0 0 0 0,20 a10,10 0 0 0 0,20 a10,10 0 0 0 0,20 a10,10 0 0 0 0,20 a10,10 0 0 0 0,20 a10,10 0 0 0 0,20 a10,10 0 0 0 0,20 a10,10 0 0 0 0,20 a10,10 0 0 0 0,20 a10,10 0 0 0 0,20" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="242" y="82" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" text-anchor="start" font-weight="normal" fill="#111" font-style="italic">a</text>
+<text x="242" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" text-anchor="start" font-weight="normal" fill="#111" font-style="italic">c</text>
+<text x="242" y="316" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" text-anchor="start" font-weight="normal" fill="#111" font-style="italic">b</text>
+<text x="258" y="146" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" text-anchor="start" font-weight="normal" fill="#111">V<tspan baseline-shift="sub" font-size="12">ab</tspan> = 30 V rms</text>
+<path d="M232,90 L340,90" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M340,79 L340,101 L360,90 Z" fill="#111" stroke="#111" stroke-width="2"/>
+<path d="M360,79 L360,101" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="72" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" text-anchor="middle" font-weight="normal" fill="#111">D1</text>
+<path d="M360,90 L850,90" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M232,290 L340,290" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M340,279 L340,301 L360,290 Z" fill="#111" stroke="#111" stroke-width="2"/>
+<path d="M360,279 L360,301" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="322" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" text-anchor="middle" font-weight="normal" fill="#111">D2</text>
+<path d="M360,290 L850,290 L850,90" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="850" cy="90" r="4" fill="#111"/>
+<path d="M232,190 L640,190" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="480" cy="90" r="4" fill="#111"/>
+<circle cx="640" cy="90" r="4" fill="#111"/>
+<circle cx="480" cy="190" r="4" fill="#111"/>
+<circle cx="560" cy="190" r="4" fill="#111"/>
+<path d="M480,90 L480,134.0" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M462,134.0 L498,134.0" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M462,146.0 L498,146.0" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M480,146.0 L480,190" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="454" y="130.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" text-anchor="middle" font-weight="normal" fill="#111">+</text>
+<text x="506" y="146.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" text-anchor="start" font-weight="normal" fill="#111">C = 2200 µF</text>
+<path d="M640,90 L640,112.0" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M640,112.0 L650,116.66666666666667 L630,126.0 L650,135.33333333333334 L630,144.66666666666666 L650,154.0 L630,163.33333333333334 L640,168.0" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M640,168.0 L640,190" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="658" y="146.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" text-anchor="start" font-weight="normal" fill="#111">R<tspan baseline-shift="sub" font-size="12">L</tspan> = 220 Ω</text>
+<path d="M560,190 L560,206" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M544,206 L576,206" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M550,212 L570,212" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M556,218 L564,218" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="802" y="120" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" text-anchor="start" font-weight="normal" fill="#111">+</text>
+<text x="798" y="146" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" text-anchor="start" font-weight="normal" fill="#111">V<tspan baseline-shift="sub" font-size="12">o</tspan></text>
+<text x="804" y="180" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" text-anchor="start" font-weight="normal" fill="#111">−</text>
+</svg>

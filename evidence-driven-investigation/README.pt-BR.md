@@ -34,7 +34,35 @@ Trabalho financeiro cujos valores serão pagos, contabilizados ou reportados
 nunca é modo leve: com `--domain finance`, o estado não chega a COMPLETE sem
 um teste de conservação executado (soma das parcelas igual ao valor original).
 
-## Novidades da versão 1.1.0: premissas e código
+## Novidades da versão 1.2.0: premissas e números
+
+Motivada pela segunda rodada de testes: no exercício de eletrônica (PDF sem
+gabarito), a execução sem Skill foi a mais precisa e o modo Light ficou em
+segundo; Investigative e Rigorous leram o secundário com derivação central como
+se cada metade tivesse a tensão inteira, dobrando todos os resultados, e um
+deles trocou uma capacitância calculada por um valor "conservador" duas vezes
+maior. Agora:
+
+- **Uma resposta por grandeza (gate G12)**: conclusões numéricas levam
+  `--quantity --value --unit`; dois valores para a mesma grandeza impedem
+  qualquer estado COMPLETE, e trocar um valor calculado exige evidência nova.
+- **Premissa antes da aritmética (F10)**: um resultado que depende da leitura
+  de uma figura (`--assumption A-0001`) não pode ser VERIFIED antes de a
+  leitura ser confirmada por uma segunda leitura independente.
+- **Domínio `engineering`**: cada valor numérico precisa de uma segunda rota de
+  cálculo (outra fórmula, simulação) e de checagem de unidades ou ordem de
+  grandeza (`numeric-result-checked`).
+- **SKILL.md**: regras 13 e 14; no modo Light, a checagem de uma resposta
+  numérica não pode repetir a dedução, e o esforço vai para ela, não para
+  artefatos; no Rigorous, cautela não substitui procurar o erro.
+- **Adaptador de engenharia** com armadilhas de retificadores (derivação
+  central, frequência do ripple, PIV com capacitor, ponte, Zener).
+- Novo exemplo `examples/circuit-from-figure` e novo caso de avaliação
+  `case-09-rectifier-figures`, com esquemas só em imagem e nota por questão.
+  O avaliador agora pontua cada valor com tolerância, separa erros por
+  categoria (interpretação, aritmética, fórmula, unidade) e resume por questão.
+
+## Versão 1.1.0: premissas e código
 
 Motivada por um teste real (automação de um rateio a partir de planilhas que
 não foram fornecidas): as respostas declaravam uma coluna ou uma regra como
@@ -75,7 +103,7 @@ Detalhes: [CHANGELOG.md](CHANGELOG.md) e
 python tools/package_skill.py evidence-driven-investigation
 ```
 
-Descompacte `dist/evidence-driven-investigation-1.1.0.zip` em
+Descompacte `dist/evidence-driven-investigation-1.2.0.zip` em
 `~/.claude/skills/` (Claude Code) ou na pasta de skills do seu agente.
 
 ## Testes

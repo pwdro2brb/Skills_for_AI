@@ -45,6 +45,7 @@ Refuted. n*n + n + 41 is prime for n = 0..39 but n=40 gives 1681 = 41 * 41, foun
 | G9 | yes | No critical assumption is provisional and no assumption is contradicted | — |
 | G10 | yes | The code applies only declared assumptions, each marked where it is used | — |
 | G11 | yes | Domain requirements are met | — |
+| G12 | yes | Each quantity has a single answer | — |
 
 Why this state:
 

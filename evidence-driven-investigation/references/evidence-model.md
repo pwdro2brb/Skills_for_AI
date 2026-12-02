@@ -128,6 +128,15 @@ There is no automatic promotion. Moving a finding from INFERRED to VERIFIED
 needs verification evidence that satisfies the claim type; restating it more
 confidently does not.
 
+A numerical finding also carries `quantity` (a name such as
+`circuit-1.V_peak`), `value` (decimal point) and `unit`
+(`record_finding.py --quantity --value --unit`). Findings that report the same
+quantity must agree (gate G12): a second value is a contradiction to resolve
+with evidence, and the wrong one is REJECTED, which needs contradicting
+evidence. A finding lists the premises it depends on with `--assumption`; it
+cannot be VERIFIED while any of them is not CONFIRMED (F10), and it falls back
+to UNKNOWN if a premise is later rejected or its confirmation invalidated.
+
 An ASSUMED finding is a claim of the conclusion accepted provisionally. A value
 the work itself applies (a column, a rule, a file-name pattern in the code) is
 an assumption record (`A-`) instead, with markers in the code

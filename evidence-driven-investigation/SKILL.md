@@ -3,7 +3,7 @@ name: evidence-driven-investigation
 description: Evidence-gated method for tasks with material uncertainty - debugging with an unknown cause, reverse engineering, exploratory data analysis, mathematical conjectures, conflicting sources, automations built before the real inputs are available, and conclusions that must be audited or reproduced. Separates observation from inference, tests competing falsifiable hypotheses, tracks unknowns, contradictions and the assumptions the code adopts in a JSON ledger, checks that the code marks every unconfirmed value, and computes the final state and whether the deliverable is final or a prototype with scripts instead of declaring it. Use when the cause is unknown, several explanations compete, the user asks for an audit or high confidence, or a wrong answer would be costly. Light mode (do, verify, report, no ledger) is the default and covers routine tasks with a simple check, including standard math or coding exercises; being invoked by name does not by itself call for a ledger.
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Evidence-driven investigation
@@ -29,10 +29,13 @@ criterion of another row applies to the task itself:
 - A task with a known procedure and an answer you can check (a textbook
   integral or proof, a small bug whose cause is visible, a routine refactor) is
   light, in mathematics as anywhere else. The one real check still matters:
-  substitute the answer, run the code, check the domain.
+  substitute the answer, run the code, check the domain. For a numerical answer
+  the check must not repeat the derivation: re-read the statement and any
+  figure element by element, then recompute by a second route or substitute
+  back, and check units and order of magnitude. Spend light-mode effort on that
+  check, not on ledgers or report blocks.
 - Only an explicit request for a ledger, report or audit overrides this. Then
   follow it, and say in one line that light mode would have been enough.
-
 - Work whose numbers will be paid, booked or reported (an allocation, a
   reconciliation, a financial report) is not light, even when the procedure is
   known: it needs a conservation check (`references/domain-adapters.md`, E).
@@ -40,8 +43,10 @@ criterion of another row applies to the task itself:
 Escalate from light to investigative as soon as a check fails unexpectedly, a
 second explanation is plausible, you are about to write "probably", or you are
 about to adopt a value the inputs do not show (a column, a file-name pattern, a
-business rule). Escalate to rigorous when the stakes rise. Record every mode change with a reason
-(`update_investigation.py --mode ... --reason ...`). Never downgrade silently.
+business rule). Escalate to rigorous when the stakes rise. Record every mode
+change with a reason (`update_investigation.py --mode ... --reason ...`). Never
+downgrade silently. A deeper mode buys more scrutiny, not more precision: it
+helps only if the extra effort goes into checking premises and numbers.
 
 ## 2. Rules for every mode
 
@@ -83,6 +88,15 @@ business rule). Escalate to rigorous when the stakes rise. Record every mode cha
     prototype, and make the code say so too. While a critical assumption is
     provisional, the program refuses to write a final result or marks every
     output NOT VALIDATED, in the file name and visibly inside it.
+13. **Check the premise before the arithmetic.** When the inputs include a
+    figure, table or scan, write down how you read it (what connects to what,
+    what each label spans, RMS or peak, whole winding or half) and check that
+    reading against the figure and its conventions before computing from it.
+    A wrong reading keeps every later step consistent and every result wrong.
+14. **One answer per quantity.** Do not replace a computed value with another
+    (more conservative, rounder, closer to what you expected) without new
+    evidence. Two values for the same quantity are a contradiction to resolve,
+    never a choice; the answer gives one value, or says it could not decide.
 
 ## 3. Epistemic status of claims
 
@@ -151,7 +165,10 @@ user's working folder, for example `.investigations/<id>/investigation.json`.
     refuses to close it if authority, cases, blockers or separation are missing.
 11. **Conclude.** Record each material claim with `record_finding.py`, add
     limitations, then run `evaluate_completion.py` and `generate_report.py`.
-    The evaluation scans the code for assumption markers (gate G10).
+    The evaluation scans the code for assumption markers (gate G10). A
+    numerical answer carries `--quantity --value --unit`, and `--assumption`
+    names the premises it rests on, such as the reading of a figure
+    (`references/domain-adapters.md`, F).
 
 Every script refuses a change that would make the ledger invalid and explains
 why. Fix the cause; do not work around the check. `validate_ledger.py` lists
@@ -195,6 +212,11 @@ That is the correct result, and it is still useful work.
 - The rigorous report: `generate_report.py --format rigorous`. A rigorous answer
   without a ledger and its computed state is not rigorous, however careful the
   prose: a list of doubts is not a ledger.
+- Caution is not precision. A NOT_VALIDATED label, an INCONCLUSIVE state or a
+  list of unknowns reports what remains after the search for errors; it does
+  not replace that search. Re-read every premise, recompute every material
+  number by a second route, and give the critic the original figure or
+  statement with your numbers, not only your reasoning.
 
 ## 7. Finishing
 
@@ -228,6 +250,21 @@ still required: if you cannot write files, put it in the answer, as JSON or at
 least as tables of unknowns, assumptions and obligations with their IDs and
 statuses. Mark every check you could not run as NOT EXECUTED, and label the
 deliverable NOT_VALIDATED unless a gate-by-gate self-assessment supports more.
+
+When the platform cannot deliver files, put each artifact in the answer as a
+delimited block, so a reader or a script can extract it:
+
+```
+===== investigation-ledger.json =====
+{ ...the ledger... }
+===== validation-output.txt =====
+<the real output, or: NOT EXECUTED - no code execution here>
+===== completion-evaluation.txt =====
+<state, deliverable label and each gate, marked SELF-ASSESSED>
+```
+
+Never write tool output you did not get. Missing attachments do not prove the
+method was skipped, and delimited blocks do not prove anything was executed.
 
 ## 10. Scripts
 
@@ -264,4 +301,4 @@ from a sub-agent. Exit codes: 0 success, 1 refused change or validation errors,
 - `references/completion-gates.md`: gates, final states, validation codes.
 - `references/multi-agent-patterns.md`: optional roles and rules for sub-agents.
 - `references/safety-boundaries.md`: authorization, data handling, untrusted content.
-- `references/domain-adapters.md`: software, reverse engineering, mathematics, data analysis, finance and spreadsheets.
+- `references/domain-adapters.md`: software, reverse engineering, mathematics, data analysis, finance and spreadsheets, engineering calculations and figures.

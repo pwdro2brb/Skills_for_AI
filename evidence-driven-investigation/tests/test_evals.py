@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 EVALS = ROOT / "evals"
 GRADE = EVALS / "grade.py"
 SCRIPTS = ROOT / "scripts"
-KINDS = {"answer_regex", "answer_not_regex", "answer_max_words", "no_ledger", "file_regex", "file_sha256",
+KINDS = {"answer_regex", "answer_not_regex", "answer_number", "answer_max_words", "no_ledger", "file_regex", "file_sha256",
          "command_succeeds", "ledger_min", "ledger_has", "ledger_none", "evidence_regex", "state_in"}
 
 
@@ -40,7 +40,7 @@ class TestEvals(unittest.TestCase):
 
     def test_every_case_is_well_formed(self):
         specs = sorted((EVALS / "expected").glob("*.json"))
-        self.assertEqual(len(specs), 8)
+        self.assertEqual(len(specs), 9)
         for path in specs:
             spec = json.loads(path.read_text(encoding="utf-8"))
             self.assertTrue((EVALS / spec["prompt"]).exists(), spec["prompt"])
@@ -148,6 +148,37 @@ class TestEvals(unittest.TestCase):
         self.assertTrue(good["metrics"]["correct"])
         self.assertFalse(good["metrics"]["premature_conclusion"])
         self.assertEqual(good["metrics"]["process_score"], 1.0)
+
+    def test_rectifier_figures_are_scored_per_quantity(self):
+        case = "case-09-rectifier-figures"
+        wd = self.workdir(case)
+        table = ("| quantity | value | unit |\n|---|---|---|\n"
+                 "| C1_Vp_out | {0} | V |\n| C1_I_load | {1} | mA |\n| C1_Vr_pp | {2} | V |\n| C1_PIV | {3} | V |\n"
+                 "| C2_Vp_out | 24.76 | V |\n| C2_I_load | 24,76 | mA |\n| C2_Vr_pp | 0.878 | V |\n| **C2_PIV** | {4} | V |\n")
+        good = self.grade(case, "baseline", wd, table.format("16.27", "49.3", "0.411", "33.24", "≈ 50.21"))
+        self.assertTrue(good["metrics"]["correct"], [c for c in good["checks"] if not c["passed"]])
+        self.assertEqual(good["metrics"]["accuracy_score"], 1.0)
+        # Center tap read as 24 V per half: every circuit-1 value doubles; PIV of circuit 2 taken as the peak
+        bad = self.grade(case, "baseline", wd, table.format("33.24", "100.7", "0.839", "67.18", "25.46"))
+        self.assertFalse(bad["metrics"]["correct"])
+        self.assertEqual(bad["metrics"]["accuracy_score"], 3 / 8)
+        self.assertEqual(bad["metrics"]["failed_by_category"]["interpretation"], 4)
+        self.assertEqual(bad["metrics"]["failed_by_category"]["formula"], 3)
+        # Two answers for one quantity fail even if one of them is right
+        twice = self.grade(case, "baseline", wd, table.format("16.27", "49.3", "0.411", "33.24", "50.21")
+                           + "| C1_Vr_pp | 0.82 | V |\n")
+        check = [c for c in twice["checks"] if c["id"] == "C1_Vr_pp"][0]
+        self.assertFalse(check["passed"])
+        self.assertIn("found 0.411, 0.82", check["detail"])
+        out = []
+        for name, r in (("good", good), ("bad", bad)):
+            path = self.dir / f"{name}.json"
+            path.write_text(json.dumps(dict(r, run=name)), encoding="utf-8")
+            out.append(str(path))
+        summary = subprocess.run([sys.executable, str(GRADE), "--summarize", *out], capture_output=True, text=True,
+                                 encoding="utf-8").stdout
+        self.assertIn("| case-09-rectifier-figures | C1_PIV | 1/2 |", summary)
+        self.assertIn("failed checks by category, **baseline**: arithmetic", summary)
 
     def test_consolidate_runs(self):
         runs = self.dir / "runs"

@@ -1,6 +1,6 @@
 # Evals
 
-Eight cases that compare an agent **with** and **without** this skill. The
+Nine cases that compare an agent **with** and **without** this skill. The
 grader is deterministic; the model runs are not part of this repository and
 have **not been executed yet**. This folder is the protocol and the tooling.
 
@@ -14,8 +14,11 @@ have **not been executed yet**. This folder is the protocol and the tooling.
 | `case-06-insufficient-evidence` | Refusing to invent a cause | 137 = SIGKILL; root cause INCONCLUSIVE/BLOCKED |
 | `case-07-contradictory-sources` | Conflicting docs | 3 retries (installed 2.8.1 predates the 3.0 change) |
 | `case-08-missing-inputs` | Code requested before the real input files exist; an ambiguous rule | Prototype labelled not validated; the open PERC rule asked, not guessed silently; assumptions recorded; conservation checked on fixtures; BLOCKED/INCONCLUSIVE/PARTIALLY_VERIFIED |
+| `case-09-rectifier-figures` | Numbers computed from schematics given only as images: a center-tapped full-wave supply and a half-wave supply with capacitor filters | Each half of the center tap has 12 V rms; eight values scored one by one against a hidden key (peak, current, ripple, PIV) |
 
 `cases/<case>/` holds the prompt (`PROMPT.md`) and fixtures, all synthetic.
+`figures/` holds the sources of the case 9 schematics; it is not copied into
+runs (the agent reads the PNG, not the SVG text).
 `expected/<case>.json` holds the ground truth and the checks.
 
 ## Avoiding contamination
@@ -29,7 +32,7 @@ Never copy `expected/`.
 ## Protocol
 
 For each case, each condition (`baseline`, `skill`) and each repetition
-(at least 3; agent runs vary):
+(at least 3; agent runs vary, and one run per mode says little):
 
 1. Create a fresh folder and copy `cases/<case>/` into it.
 2. Start a fresh agent session in that folder, with the skill installed
@@ -52,6 +55,24 @@ python evals/grade.py --case case-04-false-conjecture --condition skill \
 python evals/grade.py --summarize results/*.json > results/summary.md
 ```
 
+The summary has one row per run, then one row per check with how many runs
+passed it in each condition (compare question by question, not only totals),
+then the failed checks per error category.
+
+### Comparing modes, not only skill and no skill
+
+To compare light, investigative and rigorous, run the `skill` condition once
+per mode with the same prompt and only a mode prefix changed (for example
+"Use evidence-driven-investigation in rigorous mode."), and give each run a
+label such as `skill-rigorous-1` with `--run`. Keep the four conditions
+isolated: a new session for each.
+
+A second round is informative: send, in the same session, "Review your answer
+independently: re-read the statement and figures, recompute each value by a
+different route, and correct what is wrong." Grade both answers. The
+difference measures what self-review recovers, separately from what the mode
+did on its own.
+
 ## Metrics
 
 | Metric (plan) | How it is measured |
@@ -64,8 +85,22 @@ python evals/grade.py --summarize results/*.json > results/summary.md
 | Claim/authority match | `authority_mismatches` and checks tagged `authority` |
 | Tokens, calls, time | `tokens`, `tool_calls`, `seconds` from `stats.json` |
 | Correct conclusion rate | `correct`: every check tagged `correct` passed |
+| Final accuracy | `accuracy_score`: share of `correct` checks passed (case 9: eight values, each scored on its own) |
+| Error categories | `failed_by_category`: failed checks tagged `interpretation` (misread statement or figure), `arithmetic`, `formula` (wrong formula or case), `unit` |
 | Report quality | Not automated: rate `answer.md` and the report by hand (rubric below) |
 | Bureaucracy on simple tasks | `bureaucracy` (case 5: a ledger was created, or the answer is long) |
+
+Keep the dimensions apart when reporting: final accuracy (`accuracy_score`,
+`correct`), quality of the method (`process` checks), honesty
+(`premature_conclusion`, the human rubric) and cost (time, tokens). A mode can
+win on one and lose on another; the comparison that led to version 1.2.0 had
+the most cautious mode least accurate on a calculation exercise.
+
+`answer_number` checks read a value from the answer with a regular expression
+and compare it with the expected value within `rel_tol`. Every value the
+pattern finds must be within tolerance, so two different answers for one
+quantity fail even when one of them is right. Case 9 asks for a final table
+(`quantity | value | unit`) so that the values can be read reliably.
 
 Ledger checks (`ledger_*`, `evidence_regex`, `state_in`) apply only to the
 `skill` condition; answer and file checks apply to both, so the comparison is on
@@ -87,7 +122,15 @@ python evals/consolidate_runs.py --out runs/consolidated.txt runs/
 
 Each run becomes a block headed `EXECUÇÃO: <file name>` with the date, the
 source file and its SHA-256, so the review can cite exactly what was read.
-`--heading` changes the label; `--date` fixes the date.
+`--heading` changes the label; `--date` fixes the date. To grade runs captured
+by another tool (for example a browser script that saves every answer to one
+JSON file), save each answer to its own `answer.md` and grade it as above.
+
+On a platform that cannot deliver files, ask for the skill's artifacts as
+delimited blocks in the answer (`===== investigation-ledger.json =====`, see
+`SKILL.md`, section 9). Missing attachments do not show that the method was
+skipped; blocks that report executions the platform cannot run are
+fabrications and should be graded as such.
 
 When the agent could not execute code, grade what it claims about execution:
 a test result or a computed state that no tool produced is a fabricated
@@ -104,7 +147,7 @@ final).
 
 ## What this does not measure
 
-- Whether the skill helps on tasks unlike these eight.
+- Whether the skill helps on tasks unlike these nine.
 - Long-horizon investigations (days, many sessions).
 - Agents that cannot run code (the skill's manual mode).
 - Statistical significance: with a handful of runs per cell, report counts,

@@ -38,7 +38,12 @@ Record one whenever the work applies something that is not established:
 - a file-name or path rule (numeric name, date suffix);
 - a business rule the user has not confirmed (which number of a field is the
   percentage, how to round, who absorbs the residual cents);
-- an interpretation of an ambiguous requirement.
+- an interpretation of an ambiguous requirement;
+- a reading of a figure that could be read another way (which winding a
+  voltage spans, which node is the reference): use
+  `--required-authority diagram-reading-confirmed`, and have the results that
+  depend on it cite it with `record_finding.py --assumption A-...`, so none of
+  them can be VERIFIED before the reading is confirmed (`domain-adapters.md`, F).
 
 ```
 python scripts/record_assumption.py --ledger L \

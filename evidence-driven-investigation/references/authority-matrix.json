@@ -78,6 +78,30 @@
       "description": "The workbook was opened and recalculated by a spreadsheet engine (Excel, LibreOffice) and the computed values were read back. Formulas written by a library such as openpyxl have no values until this happens.",
       "source_types": ["runtime", "test"]
     },
+    "direct-calculation": {
+      "description": "A result computed by the formula or program that produces it: the construction route. No claim type accepts it alone; a second route checks it.",
+      "source_types": ["calculation"]
+    },
+    "figure-reading": {
+      "description": "A reading of a figure, diagram, schematic, scan or photo written down as text: the topology (what connects to what), each label and the element or span it refers to, the reference node. It records the figure as read; a misreading propagates into every result computed from it.",
+      "source_types": ["static", "document"]
+    },
+    "independent-reading": {
+      "description": "A second reading of the same figure that does not rely on the first (another agent or person, or the figure re-read element by element against an explicit checklist), compared with the first. Any difference is a contradiction to resolve.",
+      "source_types": ["static", "document"]
+    },
+    "dimensional-analysis": {
+      "description": "Units carried through every step of a derivation: each equation balances in units and the result is in the unit asked.",
+      "source_types": ["calculation", "static"]
+    },
+    "magnitude-check": {
+      "description": "A result compared with an independent bound or estimate: a physical limit (an output peak cannot exceed the source peak that feeds it), a limiting case, or a rough order-of-magnitude estimate.",
+      "source_types": ["calculation"]
+    },
+    "circuit-simulation": {
+      "description": "A numerical simulation of a circuit or system (SPICE, a time-step model, a solver) run with recorded parameters. Establishes the behavior of the model as entered, not of a physical circuit.",
+      "source_types": ["runtime", "calculation"]
+    },
     "independent-calculation": {
       "description": "The value was recomputed by a tool or route independent of the one that produced it.",
       "source_types": ["calculation"]
@@ -290,6 +314,17 @@
     "spreadsheet-values-computed": {
       "description": "The values a spreadsheet's formulas produce were computed by a spreadsheet engine and read back, not assumed from the formulas.",
       "any_of": [[{"authorities": ["spreadsheet-recalculation"], "min": 1}]]
+    },
+    "diagram-reading-confirmed": {
+      "description": "A reading of a figure (topology, labels, what each value refers to) was confirmed by an independent reading.",
+      "any_of": [[{"authorities": ["figure-reading"], "min": 1}, {"authorities": ["independent-reading"], "min": 1}]]
+    },
+    "numeric-result-checked": {
+      "description": "A numerical result was recomputed by a second route and passed a units or magnitude check.",
+      "any_of": [[
+        {"authorities": ["independent-calculation", "symbolic-computation", "circuit-simulation"], "min": 1},
+        {"authorities": ["dimensional-analysis", "magnitude-check"], "min": 1}
+      ]]
     },
     "user-reported": {
       "description": "The user reported something (records the report, not its truth).",

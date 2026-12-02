@@ -1,0 +1,8 @@
+First reading of schematic.svg
+- Source: 120 V rms, 50 Hz, on the primary.
+- Secondary: one winding with three terminals, a (top), c (center tap), b (bottom).
+- Label beside the upper half of the secondary: "Vab = 30 V rms".
+- D1 from a to the output rail; D2 from b to the output rail; both cathodes on the rail.
+- C = 2200 uF and RL = 220 ohm, each between the output rail and the tap c; c is the ground.
+- Open point: the label sits beside the upper half. Does 30 V rms span a-b (15 V rms per half)
+  or each half (30 V rms per half)?

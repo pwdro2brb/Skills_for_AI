@@ -1,0 +1,680 @@
+{
+  "assumptions": [
+    {
+      "adopted_value": "15 V rms per half",
+      "basis": "the subscript names terminals a and b (E-0001); not yet re-read independently",
+      "code_pattern": "",
+      "contradicting_evidence": [],
+      "created_at": "2026-11-25T12:00:00Z",
+      "evidence": [
+        "E-0001"
+      ],
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        },
+        {
+          "action": "updated",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": "status, resolution_rationale, resolution_evidence"
+        }
+      ],
+      "id": "A-0001",
+      "locations": [
+        "formulas.py"
+      ],
+      "record_digest": "d71b0ab161e3bd0055811844ce64de4e23d24c10d5f6df5efdcba4e67220355f",
+      "required_authority": "diagram-reading-confirmed",
+      "requires_observation": false,
+      "resolution_evidence": [
+        "E-0001",
+        "E-0005"
+      ],
+      "resolution_rationale": "the independent reading (E-0005) agrees with the first and finds no label for a half",
+      "severity": "critical",
+      "statement": "The 30 V rms label spans the whole secondary, a to b; each half has 15 V rms",
+      "status": "CONFIRMED",
+      "unknowns": [],
+      "updated_at": "2026-11-25T12:00:00Z"
+    }
+  ],
+  "authority_extensions": {
+    "authorities": {},
+    "claim_types": {},
+    "rationale": ""
+  },
+  "conclusion": {
+    "claimed_state": "COMPLETE_VERIFIED",
+    "summary": "Each half of the secondary has 15 V rms: the 30 V rms label spans a to b, as two independent readings agree. V_peak_out = 20.51 V, I_load = 93.2 mA, Vr_pp = 0.42 V (linear approximation, an upper bound; simulation 0.39 V), PIV = 41.7 V. Each value was recomputed by a time-step simulation and passed units and magnitude checks. Reading 30 V as each half would have doubled every one of them."
+  },
+  "contradictions": [],
+  "evidence": [
+    {
+      "artifact_identity": {
+        "kind": "sha256",
+        "path": "schematic.svg",
+        "value": "4faf77f99753a170ae2c21f1264ca5cab627aac4b11ee78d0ad14b453ead50f1"
+      },
+      "authority": "figure-reading",
+      "claim": "Schematic as read: center-tapped secondary a-c-b with 'Vab = 30 V rms' beside the upper half; D1 from a and D2 from b to the output rail; C = 2200 uF and RL = 220 ohm to the tap c; 50 Hz",
+      "collected_by": "single-agent",
+      "command_or_method": "read schematic.svg and write every component, node and label to outputs/reading-1.txt",
+      "contradicts": [],
+      "derived_from": [],
+      "epistemic_status": "OBSERVED",
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "id": "E-0001",
+      "limitations": [],
+      "output_capture": {
+        "method": "full",
+        "path": "outputs/reading-1.txt",
+        "sha256": "bd291f9d023fa04bbe3ecc56a8f0067d036d4817d51e5c513a3fc2d735b25aed",
+        "shown_lines": 8,
+        "total_lines": 8
+      },
+      "record_digest": "3f1706206e1313f89c748195a1ee1d410529195b01ea3bde18a09949ee432c6b",
+      "reproducible": false,
+      "role": "observation",
+      "scope": "the figure as read once; which span the 30 V label refers to is open",
+      "source": "",
+      "source_type": "static",
+      "status": "ACTIVE",
+      "supports": [],
+      "timestamp": "2026-11-25T12:00:00Z",
+      "tool": "visual reading"
+    },
+    {
+      "artifact_identity": {
+        "kind": "sha256",
+        "path": "formulas.py",
+        "value": "e226752773fba0a5ad50439eff4af59fc0795b77c79ac2251287f8784776aeb0"
+      },
+      "authority": "direct-calculation",
+      "claim": "Formulas: V_peak_out 20.513 V, I_load 93.24 mA, Vr_pp 0.4238 V (ripple at 100 Hz), PIV 41.73 V, with 15 V rms per half",
+      "collected_by": "single-agent",
+      "command_or_method": "python formulas.py 30 50 0.0022 220",
+      "contradicts": [],
+      "derived_from": [],
+      "epistemic_status": "OBSERVED",
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "id": "E-0002",
+      "limitations": [],
+      "output_capture": {
+        "method": "full",
+        "path": "outputs/p1-formulas.txt",
+        "sha256": "174f6f1439ed1f911718c3a6e26eb277d740884e9ea5e5286e0e88c814d86a6b",
+        "shown_lines": 5,
+        "total_lines": 5
+      },
+      "record_digest": "1b96618cbb243d9c076c1cc9a77a518d5ec46e3f2d1942fb978dc24f4dd644fc",
+      "reproducible": true,
+      "role": "construction",
+      "scope": "the reading in A-0001; constant diode drop; linear ripple approximation",
+      "source": "",
+      "source_type": "calculation",
+      "status": "ACTIVE",
+      "supports": [],
+      "timestamp": "2026-11-25T12:00:00Z",
+      "tool": "python"
+    },
+    {
+      "artifact_identity": {
+        "kind": "sha256",
+        "path": "simulate.py",
+        "value": "d26f94054ab2f2fd333a838bafab0dbd53c5415dde27ab32b0f16267a7a45fd3"
+      },
+      "authority": "circuit-simulation",
+      "claim": "Simulation: V_peak_out 20.513 V, average I_load 92.36 mA, Vr_pp 0.3935 V, PIV 41.73 V",
+      "collected_by": "single-agent",
+      "command_or_method": "python simulate.py 30 50 0.0022 220",
+      "contradicts": [],
+      "derived_from": [],
+      "epistemic_status": "OBSERVED",
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "id": "E-0003",
+      "limitations": [
+        "the linear ripple formula overestimates the simulated ripple by about 7%; the formula is an upper bound"
+      ],
+      "output_capture": {
+        "method": "full",
+        "path": "outputs/p2-simulation.txt",
+        "sha256": "d7d1a81fcacbaa91aead80836c4af5dea096e7d458c7fefe10e2a6885a26aa63",
+        "shown_lines": 4,
+        "total_lines": 4
+      },
+      "record_digest": "675a93c597d927bf64a8e53454f6fae31cf3efe50f76385425f3527d5116191a",
+      "reproducible": true,
+      "role": "verification",
+      "scope": "a time-step model of the schematic as read in A-0001; exponential discharge, no approximation of the ripple",
+      "source": "",
+      "source_type": "calculation",
+      "status": "ACTIVE",
+      "supports": [],
+      "timestamp": "2026-11-25T12:00:00Z",
+      "tool": "python"
+    },
+    {
+      "artifact_identity": {
+        "kind": "sha256",
+        "path": "sanity.py",
+        "value": "17616c8d32bd2fb275cd617e2f67283237c77a1f2b392471af17b3b3580f8854"
+      },
+      "authority": "magnitude-check",
+      "claim": "7/7 units and magnitude checks pass: peak below the half-winding peak by one drop, ripple 2.1% of the peak, PIV about twice the half peak and far below the doubled-reading value",
+      "collected_by": "single-agent",
+      "command_or_method": "python sanity.py 30 20.513 93.24 0.4238 41.73 220",
+      "contradicts": [],
+      "derived_from": [],
+      "epistemic_status": "OBSERVED",
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "id": "E-0004",
+      "limitations": [],
+      "output_capture": {
+        "method": "full",
+        "path": "outputs/p3-sanity.txt",
+        "sha256": "7635e16be38cff086db99e0af4137dedfadc7f2a941127351725cd578c0f42db",
+        "shown_lines": 8,
+        "total_lines": 8
+      },
+      "record_digest": "8349ddfb92bdd8482c4e68b33e8cda9ab0f3913e9cc6a073c7f852fbbd3cc263",
+      "reproducible": true,
+      "role": "verification",
+      "scope": "the four reported values",
+      "source": "",
+      "source_type": "calculation",
+      "status": "ACTIVE",
+      "supports": [],
+      "timestamp": "2026-11-25T12:00:00Z",
+      "tool": "python"
+    },
+    {
+      "artifact_identity": {
+        "kind": "sha256",
+        "path": "schematic.svg",
+        "value": "4faf77f99753a170ae2c21f1264ca5cab627aac4b11ee78d0ad14b453ead50f1"
+      },
+      "authority": "independent-reading",
+      "claim": "Second reading, terminal by terminal: the only label is Vab, which names the outer terminals; no label names a half; each half has 15 V rms",
+      "collected_by": "checklist-reader",
+      "command_or_method": "re-read schematic.svg element by element against an explicit checklist, without reading-1.txt",
+      "contradicts": [
+        "H-0002"
+      ],
+      "derived_from": [],
+      "epistemic_status": "OBSERVED",
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "id": "E-0005",
+      "limitations": [],
+      "output_capture": {
+        "method": "full",
+        "path": "outputs/reading-2-checklist.txt",
+        "sha256": "08da6b3de5170421dab922d6aea94c95d74e899f2f526a7ee4ee5218613a3eb5",
+        "shown_lines": 8,
+        "total_lines": 8
+      },
+      "record_digest": "521ec64aa1e8ce80b0ebb214a766e5adfc2f0dca920bfaf91f8ba0b48c179441",
+      "reproducible": false,
+      "role": "observation",
+      "scope": "the secondary's terminals and labels in schematic.svg",
+      "source": "",
+      "source_type": "static",
+      "status": "ACTIVE",
+      "supports": [
+        "H-0001"
+      ],
+      "timestamp": "2026-11-25T12:00:00Z",
+      "tool": "checklist"
+    }
+  ],
+  "findings": [
+    {
+      "assumptions": [
+        "A-0001"
+      ],
+      "claim": "Peak output voltage",
+      "claim_type": "numeric-result-checked",
+      "contradicting_evidence": [],
+      "contradictions": [],
+      "created_at": "2026-11-25T12:00:00Z",
+      "epistemic_status": "VERIFIED",
+      "evidence": [],
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "hypotheses": [],
+      "id": "F-0001",
+      "quantity": "V_peak_out",
+      "rationale": "",
+      "record_digest": "77860bb7c179dd73b47d3f83733c50567f2110f8e61da3dfd55386314b6956f5",
+      "scope": "constant 0.7 V drop; formula and simulation agree",
+      "unit": "V",
+      "unknowns": [],
+      "updated_at": "2026-11-25T12:00:00Z",
+      "value": "20.51",
+      "verification_evidence": [
+        "E-0003",
+        "E-0004"
+      ]
+    },
+    {
+      "assumptions": [
+        "A-0001"
+      ],
+      "claim": "DC load current",
+      "claim_type": "numeric-result-checked",
+      "contradicting_evidence": [],
+      "contradictions": [],
+      "created_at": "2026-11-25T12:00:00Z",
+      "epistemic_status": "VERIFIED",
+      "evidence": [],
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "hypotheses": [],
+      "id": "F-0002",
+      "quantity": "I_load",
+      "rationale": "",
+      "record_digest": "75c53d071826d3ceff795ddbdb23377bf8326a7ed5bd4d3bf915a53ee7b98340",
+      "scope": "V_peak_out / RL; the simulated average is 92.4 mA (1% lower)",
+      "unit": "mA",
+      "unknowns": [],
+      "updated_at": "2026-11-25T12:00:00Z",
+      "value": "93.2",
+      "verification_evidence": [
+        "E-0003",
+        "E-0004"
+      ]
+    },
+    {
+      "assumptions": [
+        "A-0001"
+      ],
+      "claim": "Peak-to-peak ripple",
+      "claim_type": "numeric-result-checked",
+      "contradicting_evidence": [],
+      "contradictions": [],
+      "created_at": "2026-11-25T12:00:00Z",
+      "epistemic_status": "VERIFIED",
+      "evidence": [],
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "hypotheses": [],
+      "id": "F-0003",
+      "quantity": "Vr_pp",
+      "rationale": "",
+      "record_digest": "038c2e9448327b356fdecf832d852dea0a00856d7fc6df6d3297b098fa7bd480",
+      "scope": "linear approximation at 100 Hz, an upper bound; the simulation gives 0.39 V",
+      "unit": "V",
+      "unknowns": [],
+      "updated_at": "2026-11-25T12:00:00Z",
+      "value": "0.42",
+      "verification_evidence": [
+        "E-0003",
+        "E-0004"
+      ]
+    },
+    {
+      "assumptions": [
+        "A-0001"
+      ],
+      "claim": "Peak inverse voltage across each diode",
+      "claim_type": "numeric-result-checked",
+      "contradicting_evidence": [],
+      "contradictions": [],
+      "created_at": "2026-11-25T12:00:00Z",
+      "epistemic_status": "VERIFIED",
+      "evidence": [],
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        }
+      ],
+      "hypotheses": [],
+      "id": "F-0004",
+      "quantity": "PIV",
+      "rationale": "",
+      "record_digest": "ba163c17e8deec40c6677a6e1b2331958f7d3d68366d84cbfb18a91a436ff434",
+      "scope": "twice the half-winding peak minus one drop",
+      "unit": "V",
+      "unknowns": [],
+      "updated_at": "2026-11-25T12:00:00Z",
+      "value": "41.7",
+      "verification_evidence": [
+        "E-0003",
+        "E-0004"
+      ]
+    },
+    {
+      "claim": "Peak-to-peak ripple, conservative",
+      "claim_type": null,
+      "contradicting_evidence": [
+        "E-0003"
+      ],
+      "contradictions": [],
+      "created_at": "2026-11-25T12:00:00Z",
+      "epistemic_status": "REJECTED",
+      "evidence": [],
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        },
+        {
+          "action": "updated",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": "epistemic_status, rationale, contradicting_evidence"
+        }
+      ],
+      "hypotheses": [],
+      "id": "F-0005",
+      "quantity": "Vr_pp",
+      "rationale": "the circuit is full wave (E-0005): the ripple is at 100 Hz, and the simulation gives 0.39 V (E-0003)",
+      "record_digest": "38fc2abb04bef1fc59d3b508f56fc1f7b354aa86c4677741ec485789858e4141",
+      "scope": "suggested in review",
+      "unit": "V",
+      "unknowns": [],
+      "updated_at": "2026-11-25T12:00:00Z",
+      "value": "0.85",
+      "verification_evidence": []
+    }
+  ],
+  "hypotheses": [
+    {
+      "alternatives": [
+        "H-0002"
+      ],
+      "claim_type": null,
+      "confidence": {
+        "label": "high",
+        "rationale": "two independent readings agree (E-0001, E-0005)"
+      },
+      "confounders": [],
+      "contradicting_evidence": [],
+      "created_at": "2026-11-25T12:00:00Z",
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        },
+        {
+          "action": "linked",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": "alternative H-0002"
+        },
+        {
+          "action": "linked",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": "E-0005 added to supporting_evidence"
+        },
+        {
+          "action": "updated",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": "status, confidence, predictions"
+        }
+      ],
+      "id": "H-0001",
+      "kind": "primary",
+      "next_probe": "",
+      "predictions": [
+        {
+          "evidence": [
+            "E-0005"
+          ],
+          "id": "H-0001.P1",
+          "result": "confirmed",
+          "statement": "If true, the label's subscript names the outer terminals and no other label is given for a half"
+        }
+      ],
+      "prior_basis": "the label names the outer terminals a and b (E-0001); center-tapped windings are rated end to end",
+      "record_digest": "60ffffd97ab4fd0633b0bf6cbc4708c501d673921ba5586791a311f294409fc0",
+      "statement": "The 30 V rms label spans the whole secondary, a to b; each half has 15 V rms",
+      "status": "SUPPORTED",
+      "status_rationale": "",
+      "supporting_evidence": [
+        "E-0005"
+      ],
+      "updated_at": "2026-11-25T12:00:00Z",
+      "verification_evidence": []
+    },
+    {
+      "alternatives": [
+        "H-0001"
+      ],
+      "claim_type": null,
+      "confidence": {
+        "label": "low",
+        "rationale": ""
+      },
+      "confounders": [],
+      "contradicting_evidence": [
+        "E-0005"
+      ],
+      "created_at": "2026-11-25T12:00:00Z",
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        },
+        {
+          "action": "linked",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": "E-0005 added to contradicting_evidence"
+        },
+        {
+          "action": "updated",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": "status, predictions"
+        }
+      ],
+      "id": "H-0002",
+      "kind": "alternative",
+      "next_probe": "",
+      "predictions": [
+        {
+          "evidence": [
+            "E-0005"
+          ],
+          "id": "H-0002.P1",
+          "result": "refuted",
+          "statement": "If true, the label names a half (a-c or c-b) or a second label marks the other half"
+        }
+      ],
+      "prior_basis": "the label is drawn beside the upper half (E-0001)",
+      "record_digest": "204b94752d8d17055bef1bcc173a09571c4611d7dddd7ecd31bb9c958e0907fb",
+      "statement": "30 V rms is the voltage of each half of the secondary",
+      "status": "REJECTED",
+      "status_rationale": "",
+      "supporting_evidence": [],
+      "updated_at": "2026-11-25T12:00:00Z",
+      "verification_evidence": []
+    }
+  ],
+  "investigation": {
+    "completion_criteria": [
+      "each requested quantity is computed and checked by a second route"
+    ],
+    "created_at": "2026-11-25T12:00:00Z",
+    "domains": [
+      "engineering"
+    ],
+    "history": [
+      {
+        "action": "created",
+        "at": "2026-11-25T12:00:00Z",
+        "detail": "mode=investigative"
+      }
+    ],
+    "id": "circuit-from-figure",
+    "mode": "investigative",
+    "objective": "Compute the peak output voltage, the DC load current, the peak-to-peak ripple and the diode PIV of the supply in schematic.svg",
+    "scope_in": [
+      "the supply drawn in schematic.svg"
+    ],
+    "scope_out": [
+      "component tolerances and transformer regulation"
+    ],
+    "title": "Center-tapped supply read from a schematic"
+  },
+  "limitations": [
+    "Ideal transformer and windings; constant 0.7 V drop per conducting diode",
+    "The simulation models the schematic as read; it is not a measurement of a physical circuit"
+  ],
+  "obligations": [
+    {
+      "applies_to": null,
+      "blocking_contradictions": [],
+      "blocking_unknowns": [],
+      "case_evidence": {
+        "I_load": [
+          "E-0003"
+        ],
+        "PIV": [
+          "E-0003"
+        ],
+        "V_peak_out": [
+          "E-0003"
+        ],
+        "Vr_pp": [
+          "E-0003"
+        ]
+      },
+      "claim": "Each requested quantity is computed and checked by a second route",
+      "construction_evidence": [
+        "E-0002"
+      ],
+      "created_at": "2026-11-25T12:00:00Z",
+      "dependencies": [],
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        },
+        {
+          "action": "updated",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": "status, construction_evidence, verification_evidence, case_evidence"
+        }
+      ],
+      "id": "O-0001",
+      "kind": "analysis",
+      "owner": "",
+      "record_digest": "e7238c29919e210cbd3437b3c76ac804d150554d0673230ff91eafb94a4f33a4",
+      "required_authority": "numeric-result-checked",
+      "required_cases": [
+        "V_peak_out",
+        "I_load",
+        "Vr_pp",
+        "PIV"
+      ],
+      "severity": "critical",
+      "status": "CLOSED",
+      "status_rationale": "",
+      "updated_at": "2026-11-25T12:00:00Z",
+      "verification_evidence": [
+        "E-0003",
+        "E-0004"
+      ]
+    }
+  ],
+  "probes": [
+    {
+      "abandon_reason": "",
+      "authorization": null,
+      "cost": "low",
+      "created_at": "2026-11-25T12:00:00Z",
+      "discriminates": [
+        "H-0001",
+        "H-0002"
+      ],
+      "expected_by_hypothesis": {
+        "H-0001": "the label's subscript names a and b, the outer terminals; nothing labels a half",
+        "H-0002": "the label names a-c or c-b, or a second label marks the lower half"
+      },
+      "external": false,
+      "history": [
+        {
+          "action": "created",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": ""
+        },
+        {
+          "action": "updated",
+          "at": "2026-11-25T12:00:00Z",
+          "detail": "status, outcome, result_evidence"
+        }
+      ],
+      "id": "P-0001",
+      "interpretation_criterion": "re-read every terminal and label of the secondary without the first reading; compare",
+      "observation_authority": "independent-reading",
+      "outcome": "The subscript names a and b and nothing labels a half: H-0001's prediction held, H-0002's failed",
+      "purpose": "discriminate",
+      "question": "Does the 30 V rms label span the whole secondary or one half?",
+      "record_digest": "7d3247dc2293c3220c76dfd013816d753cfb1c6fbe393279f4f4a17763db61fa",
+      "repeatable": true,
+      "requires_authorization": false,
+      "result_evidence": [
+        "E-0005"
+      ],
+      "reversibility": "reversible",
+      "risk": "low",
+      "sensitive": false,
+      "status": "DONE",
+      "updated_at": "2026-11-25T12:00:00Z",
+      "variables_changed": [],
+      "variables_controlled": []
+    }
+  ],
+  "schema_version": 1,
+  "unknowns": []
+}

@@ -92,6 +92,12 @@
       "failures": [],
       "id": "G11",
       "passed": true
+    },
+    {
+      "description": "Each quantity has a single answer",
+      "failures": [],
+      "id": "G12",
+      "passed": true
     }
   ],
   "ledger_digest": "3f936bc1415f808385bc3559b11d992d844267da38e131c239cb8aad5d343f81",

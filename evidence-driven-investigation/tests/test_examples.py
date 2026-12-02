@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = ["software-debugging", "reverse-engineering", "mathematical-investigation", "data-analysis",
-            "missing-inputs-allocation"]
+            "missing-inputs-allocation", "circuit-from-figure"]
 GENERATED = ["investigation.json", "completion.json", "report.md", "report-rigorous.md"]
 
 
@@ -40,13 +40,23 @@ class TestExamples(unittest.TestCase):
     def test_example_states(self):
         expected = {"software-debugging": "COMPLETE_VERIFIED", "reverse-engineering": "COMPLETE_VERIFIED",
                     "mathematical-investigation": "COMPLETE_WITH_LIMITATIONS",
-                    "data-analysis": "COMPLETE_WITH_LIMITATIONS", "missing-inputs-allocation": "BLOCKED"}
+                    "data-analysis": "COMPLETE_WITH_LIMITATIONS", "missing-inputs-allocation": "BLOCKED",
+                    "circuit-from-figure": "COMPLETE_VERIFIED"}
         deliverable = {"COMPLETE_VERIFIED": "FINAL", "COMPLETE_WITH_LIMITATIONS": "FINAL_WITH_LIMITATIONS"}
         for name, state in expected.items():
             text = (ROOT / "examples" / name / "completion.json").read_text(encoding="utf-8")
             self.assertIn(f'"state": "{state}"', text, name)
             label = deliverable.get(state, "NOT_VALIDATED")
             self.assertIn(f'"deliverable": "{label}"', text, name)
+
+    def test_circuit_example_shows_premise_first_and_one_answer_per_quantity(self):
+        out = ROOT / "examples" / "circuit-from-figure" / "outputs"
+        self.assertIn("F10", (out / "refusal-verified-before-premise.txt").read_text(encoding="utf-8"))
+        self.assertIn("F08", (out / "refusal-replace-without-evidence.txt").read_text(encoding="utf-8"))
+        two = (out / "g12-two-ripples.txt").read_text(encoding="utf-8")
+        self.assertIn("[ ] G12", two)
+        self.assertIn("Vr_pp has more than one answer", two)
+        self.assertIn("7/7 checks pass", (out / "p3-sanity.txt").read_text(encoding="utf-8"))
 
     def test_missing_inputs_example_shows_the_scan_and_the_guard(self):
         out = ROOT / "examples" / "missing-inputs-allocation" / "outputs"
